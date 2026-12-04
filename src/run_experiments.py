@@ -46,6 +46,9 @@ from benchmarks import (
     ewma_forecasts,
     diebold_yilmaz_rolling_var,
     dcc_garch_forecasts,
+    adcc_garch_forecasts,
+    br_gas_t_2026_forecasts,
+    barendse_2026_ar_qes_forecasts,
 )
 from evaluation import (
     kupiec_uc_test,
@@ -505,12 +508,21 @@ def run_oos_forecasting_and_portfolios(
     W = build_network_matrix(rets.iloc[:start_idx], method=w_method)
 
     # --- 1. Benchmark models ---
+    w_ew = np.ones(N) / N
+    r_full_ew = R @ w_ew
     if run_benchmarks:
         t0 = time.time()
         fc_hs = rolling_hs_forecasts(R, window=250, start_idx=start_idx)
         fc_ewma = ewma_forecasts(R, decay=0.94, start_idx=start_idx)
         fc_var = diebold_yilmaz_rolling_var(R, window=250, lags=2, horizon=10, start_idx=start_idx, reest_freq=5)
         fc_dcc = dcc_garch_forecasts(R, start_idx=start_idx, reest_freq=reest_freq)
+        fc_adcc = adcc_garch_forecasts(R, start_idx=start_idx, reest_freq=reest_freq)
+        fc_brgas = br_gas_t_2026_forecasts(
+            r_full_ew, rets.index, start_idx=start_idx, reest_freq=reest_freq, break_date="2020-02-20"
+        )
+        fc_arqes = barendse_2026_ar_qes_forecasts(
+            r_full_ew, alphas=(0.05, 0.025, 0.01), start_idx=start_idx, reest_freq=reest_freq
+        )
         print(f"  Benchmarks completed in {time.time() - t0:.1f}s")
 
     # --- 2. Expanding-window SAS-NP and GAS-t Net (ablation) ---
@@ -533,11 +545,11 @@ def run_oos_forecasting_and_portfolios(
         models["VAR-GFEVD"] = {"mu": fc_var["mu"], "cov": fc_var["cov"], "nu": None}
         models["DCC-GARCH-N"] = {"mu": fc_dcc["mu"], "cov": fc_dcc["cov"], "nu": None}
         models["DCC-GARCH-t"] = {"mu": fc_dcc["mu"], "cov": fc_dcc["cov"], "nu": fc_dcc["nu"]}
+        models["ADCC-GARCH-t"] = {"mu": fc_adcc["mu"], "cov": fc_adcc["cov"], "nu": fc_adcc["nu"]}
     models["GAS-t Net"] = {"mu": fc_gas["mu"], "cov": fc_gas["cov"], "nu": fc_gas["nu"]}
     models["SAS-NP"] = {"mu": fc_sas["mu"], "cov": fc_sas["cov"], "nu": fc_sas["nu"]}
 
     # --- 3. Equal-Weighted Multi-Asset Portfolio VaR/ES & Multivariate Log Score ---
-    w_ew = np.ones(N) / N
     r_ew = R_oos @ w_ew
 
     # Crisis subsample mask inside OOS (COVID-19 2020 + Inflation/Tightening 2022 + Geoeconomic 2025-26)
@@ -577,7 +589,6 @@ def run_oos_forecasting_and_portfolios(
                 # Empirical rolling quantiles for HS-250
                 var_s = np.empty(T_oos)
                 es_s = np.empty(T_oos)
-                r_full_ew = R @ w_ew
                 for k, t in enumerate(range(start_idx, T)):
                     win = r_full_ew[t - 250 : t]
                     q = float(np.quantile(win, alpha))
@@ -603,9 +614,30 @@ def run_oos_forecasting_and_portfolios(
                 "crisis_fz0": float(np.mean(fz[crisis_mask])),
             }
 
+        if run_benchmarks:
+            var_b, es_b = student_t_var_es(fc_brgas["mu"], fc_brgas["sigma"], fc_brgas["nu"], alpha)
+            univariate_tail = {
+                "BR-GAS-t (2026)": (var_b, es_b),
+                "AR-QES (2026)": (fc_arqes[alpha_key]["var"], fc_arqes[alpha_key]["es"]),
+            }
+            for m_name, (var_s, es_s) in univariate_tail.items():
+                hits = r_ew <= var_s
+                vr = float(np.mean(hits) / alpha)
+                _, uc_p = kupiec_uc_test(hits, alpha)
+                _, cc_p = christoffersen_cc_test(hits, alpha)
+                fz = fz0_loss_series(r_ew, var_s, es_s, alpha)
+                fz_all[m_name] = fz
+                res_a[m_name] = {
+                    "vr": vr,
+                    "uc_p": uc_p,
+                    "cc_p": cc_p,
+                    "fz0": float(np.mean(fz)),
+                    "crisis_fz0": float(np.mean(fz[crisis_mask])),
+                }
+
         # Diebold-Mariano vs SAS-NP
         fz_sas = fz_all["SAS-NP"]
-        for m_name in models:
+        for m_name in res_a:
             if m_name == "SAS-NP":
                 res_a[m_name]["dm_stat"] = 0.0
                 res_a[m_name]["dm_pval"] = 1.0
