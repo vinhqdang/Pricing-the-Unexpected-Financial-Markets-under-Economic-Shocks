@@ -1,0 +1,640 @@
+\documentclass[CHICAGO]{USG}
+\usepackage{anyfontsize}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\graphicspath{{./images/}}
+
+\articletype{RESEARCH ARTICLE}
+\journal{International Journal of Finance \& Economics}
+\volume{0}
+\copyyear{2026}
+\startpage{1}
+\articledoi{10.1002/ijfe.0000}
+
+\begin{document}
+
+\title{Pricing the Unexpected: Shock-Adaptive Score-Driven Network Pricing across Global Financial Markets}
+
+\author[1]{Anonymous Author}
+\authormark{ANONYMOUS}
+\titlemark{Shock-Adaptive Score-Driven Network Pricing}
+\address[1]{\orgname{Blinded for Double-Anonymous Peer Review}}
+
+\keywords{Economic shocks | Cross-market contagion | Score-driven models | Stochastic discount factor | Expected Shortfall | Portfolio allocation}
+
+\abstract[ABSTRACT]{Standard financial connectedness models measure reduced-form variance shares without linking cross-market contagion to equilibrium risk premia, whereas conditional asset-pricing models price aggregate factors while abstracting from endogenous shock amplification across interconnected markets. Furthermore, conventional heavy-tailed score-driven filters downweight extreme observations as noise, inadvertently muting genuine structural economic shocks. We bridge these three gaps by introducing Shock-Adaptive Score-Driven Network Pricing (SAS-NP), a unified econometric and no-arbitrage asset-pricing framework. SAS-NP embeds a Leontief cross-market contagion multiplier $M(\rho_t) = (I_N - \rho_t W)^{-1}$ inside a countercyclical linear conditional stochastic discount factor, yielding an exact additive decomposition of expected excess returns into direct and network-amplified structural shock risk premia. We derive closed-form multivariate Student-$t$ analytical scores in $O(N)$ operations, separate permanent interdependence from crisis contagion, and introduce a dual-channel shock-gated score recursion that accelerates contagion and volatility upon unexpected economic disturbances while preserving outlier robustness. Applied to eight global asset classes and four strictly causal economic shock series over 2008--2026 ($4{,}689$ trading days), SAS-NP overwhelmingly rejects shock-free and static alternatives ($\mathrm{LR} = 220.96$, $p < 0.001$). Network amplification surges from $2.64\%$ of system variance in calm expansions to $18.98\%$--$29.59\%$ during major crises, while our real-time dynamic correlation filter flags the 2020 COVID-19 shock roughly one month ahead of rolling VAR connectedness. In strict expanding-window out-of-sample tests over 2012--2026 against nine competitors---including 2026 ADCC-GARCH-$t$, break-regime GAS, and Neyman-orthogonal quantile--Expected Shortfall models---SAS-NP delivers superior multivariate density accuracy, crisis tail-risk protection, and drawdown control.}
+
+\maketitle
+
+\noindent\textbf{JEL Classification:} G12, G15, C32, C58, E44, F36.
+
+\section{Introduction}
+% ============================================================================
+
+Understanding how financial markets anticipate, interpret, and price unexpected economic disturbances is a central challenge in modern financial economics. Over the past two decades, a recurring sequence of heterogeneous shocks---the 2008--2009 Global Financial Crisis (GFC), the 2011--2012 Eurozone sovereign debt crisis, the 2020 COVID-19 pandemic, the 2022--2023 inflation surge and monetary tightening cycle, and the 2025--2026 trade and geoeconomic disruptions---has demonstrated that unexpected macroeconomic news does not merely reprice individual asset classes in isolation. Instead, disturbances originating in monetary policy, inflation expectations, energy supply, or aggregate uncertainty propagate rapidly across equities, sovereign bonds, corporate credit, commodities, and currencies, altering conditional volatilities, cross-market correlations, and risk premia simultaneously.
+
+Despite a vast empirical literature on financial spillovers and asset pricing under uncertainty, three fundamental methodological gaps remain unresolved. First, the dominant spillover and connectedness literature---initiated by \citet{diebold2012better,diebold2014network} and extended to frequency domains \citep{barunik2018measuring}, time-varying parameter vector autoregressions (TVP-VAR) \citep{antonakakis2020refined}, and quantile connectedness \citep{ando2022quantile}---relies on reduced-form generalized forecast error variance decompositions \citep{pesaran1998generalized}. Because these measures treat all forecast errors as reduced-form innovations, they cannot identify how specific structural economic shocks are transmitted, nor do they connect cross-market amplification to equilibrium asset pricing and expected returns. Second, conversely, the empirical asset-pricing literature on macroeconomic, variance, and tail risk premia \citep{bollerslev2009expected,carr2009variance,bollerslev2011tails,kelly2014tail,gertler2015monetary,nakamura2018high} prices aggregate risk factors in the cross section or time series while largely treating cross-market contagion as an unmodeled residual, even though granular network linkages amplify aggregate volatility and risk premia \citep{herskovic2020firm}. Third, from an econometric filtering perspective, rolling-window estimators lag sudden regime shifts and smear crisis boundaries, whereas standard heavy-tailed generalized autoregressive score (GAS) models \citep{creal2013generalized,harvey2013dynamic,blasques2015information} face an inherent \emph{shock-trimming paradox}: their Student-$t$ robustness weight automatically downweights extreme return observations to guard against idiosyncratic noise outliers, yet this very mechanism dampens the filter's immediate reaction when an extreme market move is triggered by a genuine unexpected economic shock.
+
+This paper resolves all three limitations simultaneously by introducing \emph{Shock-Adaptive Score-Driven Network Pricing} (SAS-NP), a unified two-pillar econometric and conditional asset-pricing framework. In \textbf{Pillar 1} (Structural Shock-Pricing and Leontief Network Amplification), SAS-NP embeds a time-varying contemporaneous cross-market multiplier $M(\rho_t) = (I_N - \rho_t W)^{-1}$ inside a countercyclical linear conditional stochastic discount factor (SDF) driven by unexpected structural economic shocks $u_t$ with time-varying conditional shock covariance $\Sigma_{u,t|t-1}$. We prove that this structure yields an exact additive decomposition of both structural shock exposures and conditional risk premia into a \emph{direct fundamental component} ($B \Sigma_{u,t|t-1} \lambda$) and an \emph{endogenous network-amplified component} ($(M(\rho_t) - I_N) B \Sigma_{u,t|t-1} \lambda$), while cleanly separating permanent cross-asset interdependence ($C_0$) from crisis-driven contagion ($\rho_t W$) in the spirit of \citet{forbes2002no}. An exact algebraic cancellation removes $\rho_t$ from the risk-premium residual, yielding closed-form analytical scores for both contagion intensity $\rho_t$ and conditional idiosyncratic scales $h_{i,t}$ that evaluate in $O(N)$ operations via precomputed eigenvalues of $W$.
+
+To resolve the shock-trimming paradox, SAS-NP updates latent contagion and volatility states through a \emph{dual-channel shock-gated score recursion} that combines the exact heavy-tailed predictive likelihood score with centered, concave-compressed exogenous shock energy accelerators. When an unexpected macroeconomic disturbance arrives, the shock gate bypasses Student-$t$ trimming and shifts contagion and volatility immediately on day $t+1$. We establish sufficient conditions for strict stationarity, filter invertibility, and local Kullback--Leibler (KL) divergence reduction, and develop a fast alternating Iteratively Reweighted Least Squares and Maximum Likelihood (IRLS--MLE) estimator. Because strictly causal one-step-ahead forecasting (where $u_t$ is unobserved at $t-1$) must also accommodate bilateral correlation regime flips such as the 2022--2023 equity--bond correlation reversal, \textbf{Pillar 2} pairs shock-gated asymmetric Student-$t$ marginal scales with a robust Student-$t$ score-driven dynamic correlation filter guided by $W$ to generate closed-form Value-at-Risk (VaR), Expected Shortfall (ES), and portfolio weights.
+
+We evaluate SAS-NP first in a Monte Carlo simulation study and then on nearly two decades of daily synchronous global financial data from April 9, 2008 to November 30, 2026 ($T = 4{,}689$ trading days). Our asset universe spans $N = 8$ major asset classes and regions---U.S.\ equities (\texttt{SPY}), developed international equities (\texttt{EFA}), emerging market equities (\texttt{EEM}), long-term U.S.\ sovereign bonds (\texttt{TLT}), investment-grade corporate credit (\texttt{LQD}), high-yield corporate credit (\texttt{HYG}), gold (\texttt{GLD}), and the U.S.\ dollar (\texttt{UUP})---paired with $M = 4$ strictly causal, expanding-window orthogonalized economic shock proxies constructed from disjoint market instruments: monetary policy surprises (\texttt{MP}), breakeven inflation surprises (\texttt{INF}), energy/geopolitical supply shocks (\texttt{EN}), and macro-financial uncertainty shocks (\texttt{UNC}).
+
+Our empirical analysis delivers four main findings. First, Monte Carlo experiments confirm finite-sample consistency, $O(T^{-1/2})$ RMSE decay of structural shock loadings, latent contagion path correlation exceeding $0.99$ at $T = 2{,}500$, and machine-precision filter invertibility ($1.11 \times 10^{-16}$ contraction across extreme initializations). Second, full-sample structural estimation strongly rejects Gaussianity ($\mathrm{LR} = 16{,}530.9$, $p < 0.001$), static parameters ($\mathrm{LR} = 5{,}192.1$, $p < 0.001$), and the shock-free score-driven ablation ($\mathrm{LR} = 220.96$, $\mathrm{df} = 10$, $p < 0.001$); decomposed profile tests confirm significant shock gating in both volatility and contagion, with contagion responding roughly symmetrically across adverse and benign surprises (Wald $p = 0.941$). Third, our structural Network Amplification Share Index ($\mathrm{NASI}_t$) surges from $2.64\%$ of system variance during the 2017--2019 calm expansion to $18.98\%$ during the GFC, $20.36\%$ during the Eurozone debt crisis, $22.08\%$ during the 2022--2023 tightening cycle, and $29.59\%$ during the 2020 COVID-19 shock, while our real-time out-of-sample Mean Absolute Dynamic Correlation ($\mathrm{MADC}_t$) flags the COVID-19 disturbance in late January 2020, roughly one month ahead of Diebold--Yilmaz rolling VAR connectedness. Fourth, in strict expanding-window out-of-sample tests over 2012--2026 ($3{,}689$ days) across ten competing models, SAS-NP significantly outperforms Historical Simulation, EWMA, Rolling VAR-GFEVD, Gaussian DCC-GARCH ($p < 0.001$), and asymmetric Student-$t$ ADCC-GARCH \citep{cappiello2006asymmetric,cheong2026time} ($p = 0.006$) in multivariate predictive log score; outperforms recent 2026 break-regime score-driven \citep{gong2026break} and Neyman-orthogonal quantile--ES \citep{barendse2026efficiently} benchmarks across all three tail levels ($5\%$, $2.5\%$, $1\%$) in both full and crisis regimes; matches ADCC-GARCH-$t$ in crisis-regime \citet{fissler2016higher} / \citet{patton2019dynamic} FZ0 loss ($p \ge 0.362$) while beating symmetric Student-$t$ DCC-GARCH and shock-free GAS at $5\%$ and $2.5\%$; surpasses Student-$t$ DCC-GARCH in multivariate log score under semi-annual re-estimation ($-5.061$ vs.\ $-5.065$); and delivers tighter drawdowns ($-8.21\%$ vs.\ $-8.81\%$ for ADCC-GARCH-$t$ and $-8.42\%$ for DCC-GARCH-$t$) and positive \citet{fleming2001economic,fleming2003economic} economic utility gains ($+16.6$ to $+18.0$ bps/year) over shock-free score-driven portfolios.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:lit} reviews related literature. Section~\ref{sec:method} develops the SAS-NP theoretical model, score recursions, asymptotic properties, and estimation algorithm. Section~\ref{sec:data} describes the dataset and strictly causal shock identification. Section~\ref{sec:mc} presents the Monte Carlo validation. Section~\ref{sec:empirical} reports the full-sample structural findings, crisis event study, out-of-sample tail-risk and portfolio evaluations, and robustness checks. Section~\ref{sec:conclusion} concludes with implications for investors and policymakers. Proofs are collected in Appendix~\ref{app:proofs}.
+
+% ============================================================================
+\section{Literature Review}
+\label{sec:lit}
+% ============================================================================
+
+Our study intersects three active strands of financial econometrics and applied economics.
+
+\paragraph{Cross-market connectedness and contagion.}
+Following the seminal critique of \citet{forbes2002no} distinguishing permanent interdependence from crisis-induced contagion, a large literature has quantified cross-market shock transmission using forecast error variance decompositions. \citet{diebold2012better,diebold2014network} introduced generalized directional spillover indices based on \citet{pesaran1998generalized}, which were subsequently extended to spectral frequency bands \citep{barunik2018measuring}, Bayesian TVP-VARs \citep{antonakakis2020refined}, tail-specific quantile VARs \citep{ando2022quantile}, and quantile-on-quantile connectedness \citep{gabauer2024quantile,bonaccolto2026rethinking}. While informative as descriptive network diagnostics, reduced-form GFEVD frameworks cannot attribute variance shares to identified structural economic disturbances, rely on fixed rolling windows or smooth forgetting factors that lag sudden shocks, and remain disconnected from equilibrium risk-return pricing. Spatial financial time-series models \citep{blasques2016spillover} offer a parsimonious parametric alternative via contemporaneous multipliers $(I_N - \rho_t W)^{-1}$, yet existing spatial GAS models do not incorporate identified macroeconomic shock innovations, countercyclical SDF risk premia, or shock-gated updating.
+
+\paragraph{Pricing of macroeconomic, uncertainty, and tail shocks.}
+A parallel asset-pricing literature documents that unexpected economic disturbances carry substantial risk premia. High-frequency identification studies show that monetary policy surprises affect credit spreads, term premia, and international equity valuations \citep{gertler2015monetary,nakamura2018high}. Similarly, variance and tail risks are strongly priced in equity and option markets \citep{bollerslev2009expected,carr2009variance,bollerslev2011tails,kelly2014tail}, with investors demanding negative risk prices for assets that hedge volatility spikes. \citet{herskovic2020firm} further demonstrate that firm-level network structures amplify aggregate volatility and cross-sectional return dispersion. However, empirical factor-pricing models typically assume conditionally independent residuals given aggregate factors, overlooking how endogenous cross-market contagion amplifies both shock exposures and required risk premia during stress episodes.
+
+\paragraph{Score-driven dynamics, asymmetric correlations, and joint VaR--ES evaluation.}
+Observation-driven Generalized Autoregressive Score (GAS) models \citep{creal2013generalized,harvey2013dynamic} update time-varying parameters via the scaled score of the conditional predictive density. \citet{blasques2015information} proved that score-driven updates are locally optimal in reducing Kullback--Leibler divergence under general misspecification, and \citet{blasques2022maximum} established general maximum likelihood consistency and asymptotic normality. Recent advances address structural breaks and tail-risk forecasting through break-regime score-driven Student-$t$ models \citep{gong2026break}, asymmetric dynamic conditional correlation (ADCC) models for time-varying tail risk under global shocks \citep{cappiello2006asymmetric,cheong2026time}, and semiparametric joint (VaR, ES) scoring and Neyman-orthogonal two-step quantile--ES regressions \citep{fissler2016higher,patton2019dynamic,barendse2026efficiently}. Our SAS-NP model contributes directly to this frontier by showing how exogenous structural shock accelerators resolve the heavy-tailed score-trimming paradox in a multivariate network-pricing system and improve crisis-regime joint VaR--ES accuracy without requiring ex-post break dates.
+
+% ============================================================================
+\section{Methodology: Shock-Adaptive Score-Driven Network Pricing}
+\label{sec:method}
+% ============================================================================
+
+Figure~\ref{fig:arch} summarizes the unified two-pillar architecture of SAS-NP, linking disjoint structural economic shock identification to network-amplified SDF pricing (Pillar~1) and strictly causal out-of-sample risk and portfolio forecasting (Pillar~2).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig0_sas_np_architecture.pdf}
+  \caption{Unified Two-Pillar Architecture of Shock-Adaptive Score-Driven Network Pricing (SAS-NP).}
+  \label{fig:arch}
+\end{figure}
+
+\subsection{Pillar 1: Network-Amplified SDF and Structural Return Model}
+
+Let $r_t \in \mathbb{R}^N$ denote the vector of daily excess returns on $N$ financial markets at date $t = 1, \dots, T$, and let $u_t \in \mathbb{R}^M$ denote a vector of strictly unexpected, orthogonalized structural economic shocks satisfying $\mathbb{E}_{t-1}[u_t] = 0$ and time-varying conditional covariance $\mathrm{Cov}_{t-1}(u_t) = \Sigma_{u,t|t-1} = \mathrm{diag}(\sigma_{u,1,t}^2, \dots, \sigma_{u,M,t}^2)$, where $\mathcal{F}_{t-1}$ is the information set at the close of day $t-1$.
+
+Financial markets are linked contemporaneously through a known, pre-sample structural exposure matrix $W \in \mathbb{R}^{N \times N}$ with zero diagonal ($W_{ii} = 0$) and unit spectral radius $\varrho(W) = \max_k |\mu_k(W)| = 1$. Allowing $W$ to retain signed off-diagonal entries preserves both positive co-movement among risk assets (e.g., global equities and high-yield credit) and negative flight-to-safety linkages (e.g., equities versus sovereign bonds and the U.S.\ dollar). Contemporaneous contagion intensity is governed by a scalar time-varying parameter $\rho_t \in (-\rho_{\max}, \rho_{\max})$ with $0 < \rho_{\max} < 1$, which guarantees that $I_N - \rho_t W$ is strictly nonsingular with $\det(I_N - \rho_t W) > 0$ for all $t$.
+
+We specify the structural market-clearing excess return system as:
+\begin{equation}
+  r_t - \mu_{t|t-1} = \rho_t W (r_t - \mu_{t|t-1}) + B u_t + \varepsilon_t,
+  \qquad \varepsilon_t \mid \mathcal{F}_{t-1} \sim t_\nu\!\left(0,\; \Omega_t\right),
+  \label{eq:structural}
+\end{equation}
+where $B \in \mathbb{R}^{N \times M}$ collects direct structural shock loadings, $\Omega_t = D_t^{1/2} C_0 D_t^{1/2}$ is the conditional covariance of heavy-tailed innovations with diagonal scale matrix $D_t = \mathrm{diag}(e^{2h_{1,t}}, \dots, e^{2h_{N,t}})$, $C_0$ is a positive-definite baseline structural interdependence correlation matrix ($\mathrm{diag}(C_0) = \mathbf{1}_N$), and $\nu > 2$ is the multivariate Student-$t$ degrees-of-freedom parameter. This formulation cleanly separates \emph{permanent interdependence} ($C_0$) from \emph{time-varying crisis contagion} ($\rho_t W$).
+
+To link shock transmission to equilibrium asset pricing without requiring Gaussianity or finite exponential moments, we adopt a linear normalized conditional stochastic discount factor:
+\begin{equation}
+  \frac{M_t}{\mathbb{E}_{t-1}[M_t]} = 1 - \lambda^\top u_t - \zeta_t,
+  \label{eq:sdf}
+\end{equation}
+where $\lambda \in \mathbb{R}^M$ is the vector of structural shock prices of risk and $\zeta_t$ is a zero-mean orthogonal pricing residual ($\mathbb{E}_{t-1}[\zeta_t] = 0$, $\mathrm{Cov}_{t-1}(u_t, \zeta_t) = 0$).
+
+\begin{assumption}[Conditional Orthogonality and Pricing Intercept]
+\label{ass:ortho}
+Conditional on $\mathcal{F}_{t-1}$, (i) the idiosyncratic innovation $\varepsilon_t$ is independent of the structural economic shocks $u_t$ ($\varepsilon_t \perp u_t \mid \mathcal{F}_{t-1}$), and (ii) $\mathrm{Cov}_{t-1}(r_t, \zeta_t) = -\alpha_0$ is a constant vector of non-macro pricing intercepts (reflecting omitted liquidity or convenience yields).
+\end{assumption}
+
+Applying the exact linear Euler pricing identity $\mathbb{E}_{t-1}[r_t] = -\mathrm{Cov}_{t-1}\big(r_t, M_t / \mathbb{E}_{t-1}[M_t]\big)$ under Assumption~\ref{ass:ortho} yields Proposition~\ref{prop:decomp}.
+
+\begin{proposition}[Direct vs.\ Network-Amplified Shock Pricing and Residual Cancellation]
+\label{prop:decomp}
+Define the Leontief network multiplier matrix $M(\rho_t) = (I_N - \rho_t W)^{-1} = \sum_{k=0}^\infty \rho_t^k W^k$. Under \eqref{eq:structural}--\eqref{eq:sdf} and Assumption~\ref{ass:ortho}:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item Total market exposure to unexpected economic shocks decomposes additively as
+  \begin{equation}
+    \tilde{B}_t = M(\rho_t) B = \underbrace{B}_{\text{Direct exposure}} + \underbrace{\big(M(\rho_t) - I_N\big) B}_{\text{Network-amplified exposure}}.
+  \end{equation}
+  \item The conditional expected excess return decomposes into a pricing intercept, a direct countercyclical shock risk premium, and a network-amplified shock risk premium:
+  \begin{equation}
+    \mu_{t|t-1} = \alpha_0 + \underbrace{B \Sigma_{u,t|t-1} \lambda}_{\mu_t^{\mathrm{dir}}} + \underbrace{\big(M(\rho_t) - I_N\big) B \Sigma_{u,t|t-1} \lambda}_{\mu_t^{\mathrm{net}}}.
+    \label{eq:mu_decomp}
+  \end{equation}
+  \item Substituting \eqref{eq:mu_decomp} into \eqref{eq:structural} cancels $M(\rho_t)$ from the structural residual exactly:
+  \begin{equation}
+    e_t \equiv (I_N - \rho_t W)(r_t - \mu_{t|t-1}) - B u_t = (I_N - \rho_t W)(r_t - \alpha_0) - B\big(\Sigma_{u,t|t-1}\lambda + u_t\big).
+    \label{eq:residual_cancel}
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\noindent The exact cancellation in \eqref{eq:residual_cancel} is central to the tractability of SAS-NP: even though expected returns $\mu_{t|t-1}$ depend nonlinearly on $\rho_t$ through $M(\rho_t) = (I_N - \rho_t W)^{-1}$, the structural residual $e_t$ remains strictly linear in $\rho_t$.
+
+\subsection{Exact Conditional Log-Likelihood and Analytical Scores}
+
+Let $z_t = D_t^{-1/2} e_t$ denote the scale-standardized structural residual, $v_t = C_0^{-1} z_t$, and $q_t = z_t^\top C_0^{-1} z_t = z_t^\top v_t$. Parameterizing the multivariate Student-$t$ density directly in terms of its covariance matrix $\Omega_t$ (so that $\mathrm{Cov}(\varepsilon_t \mid \mathcal{F}_{t-1}) = \Omega_t$ for all $\nu > 2$), the exact conditional log-likelihood of observation $t$ given $(\mathcal{F}_{t-1}, u_t)$ is:
+\begin{equation}
+  \ell_t = c(\nu, N) + \log|\det(I_N - \rho_t W)| - \frac{1}{2}\log|C_0| - \sum_{i=1}^N h_{i,t} - \frac{\nu + N}{2}\log\!\left(1 + \frac{q_t}{\nu - 2}\right),
+  \label{eq:loglik}
+\end{equation}
+where $c(\nu, N) = \log\Gamma\big(\frac{\nu+N}{2}\big) - \log\Gamma\big(\frac{\nu}{2}\big) - \frac{N}{2}\log(\pi(\nu - 2))$. Mapping the unconstrained contagion state $\tilde{\rho}_t \in \mathbb{R}$ via $\rho_t = \rho_{\max}\tanh(\tilde{\rho}_t)$ guarantees $|\rho_t| < \rho_{\max} < 1$ everywhere.
+
+\begin{proposition}[Closed-Form Analytical Scores and $O(N)$ Spectral Evaluation]
+\label{prop:scores}
+Let $\{\mu_k\}_{k=1}^N$ denote the eigenvalues of the real matrix $W$ (real-valued whenever $W$ is symmetric, or appearing in complex conjugate pairs otherwise) and define the Student-$t$ robustness weight $w_t = \frac{\nu + N}{\nu - 2 + q_t}$. Then:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item The Jacobian determinant and real trace terms evaluate in $O(N)$ operations without matrix inversion:
+  \begin{equation}
+    \log|\det(I_N - \rho_t W)| = \sum_{k=1}^N \log|1 - \rho_t \mu_k|,
+    \qquad
+    \mathrm{tr}\!\big((I_N - \rho_t W)^{-1} W\big) = \mathrm{Re}\!\left(\sum_{k=1}^N \frac{\mu_k}{1 - \rho_t \mu_k}\right).
+  \end{equation}
+  \item The exact analytical scores of \eqref{eq:loglik} with respect to $\tilde{\rho}_t$ and $h_{i,t}$ are:
+  \begin{align}
+    \nabla_{\tilde{\rho}, t} \equiv \frac{\partial \ell_t}{\partial \tilde{\rho}_t} &= \rho_{\max}\big(1 - \tanh^2(\tilde{\rho}_t)\big)\!\left[-\mathrm{tr}\!\big((I_N - \rho_t W)^{-1} W\big) + w_t (r_t - \alpha_0)^\top W^\top D_t^{-1/2} v_t\right], \label{eq:score_rho} \\
+    \nabla_{h_i, t} \equiv \frac{\partial \ell_t}{\partial h_{i,t}} &= w_t z_{i,t} v_{i,t} - 1, \qquad i = 1, \dots, N. \label{eq:score_h}
+  \end{align}
+\end{enumerate}
+\end{proposition}
+
+\noindent Numerical verification against central finite differences confirms that \eqref{eq:score_rho}--\eqref{eq:score_h} are exact to $< 4 \times 10^{-10}$.
+
+\subsection{Shock-Adaptive Score-Driven Dynamics and Asymptotic Properties}
+
+In a conventional Student-$t$ GAS model, large residuals produce large $q_t$, driving the robustness weight $w_t = (\nu+N)/(\nu-2+q_t) \to 0$. While this soft trimming protects against non-fundamental noise outliers, it slows down adaptation precisely when an extreme move reflects a genuine macroeconomic shock. SAS-NP resolves this paradox via a \emph{dual-channel shock-gated score recursion}.
+
+Let $s_{\mathrm{adv}} = (+1, +1, -1, +1)^\top$ denote the economic stress-direction vector for the four shocks $(\mathrm{MP}, \mathrm{INF}, \mathrm{EN}, \mathrm{UNC})^\top$ (hawkish rate hikes, upside inflation surprises, energy demand collapses, and uncertainty spikes). Define the arcsinh-compressed, centered aggregate, adverse, and benign shock energy accelerators:
+\begin{equation}
+  \tilde{\psi}_t^{\mathrm{tot}} = \mathrm{arcsinh}\!\left(\frac{1}{M}\sum_{m=1}^M u_{m,t}^2 - 1\right),
+  \quad
+  \tilde{\psi}_t^- = \mathrm{arcsinh}\!\left(\frac{1}{M}\sum_{m=1}^M u_{m,t}^2 \mathbf{1}_{\{s_{\mathrm{adv},m} u_{m,t} > 0\}} - \frac{1}{2}\right),
+\end{equation}
+and $\tilde{\psi}_t^+ = \mathrm{arcsinh}\!\big(\frac{1}{M}\sum_{m=1}^M u_{m,t}^2 \mathbf{1}_{\{s_{\mathrm{adv},m} u_{m,t} \le 0\}} - \frac{1}{2}\big)$. The $\mathrm{arcsinh}(\cdot)$ link behaves linearly for moderate shocks ($|\psi| \le 1$) but grows logarithmically for extreme tail shocks, ensuring finite moments under heavy-tailed macro disturbances.
+
+The SAS-NP state transitions are:
+\begin{align}
+  \tilde{\rho}_{t+1} &= \omega_\rho + \phi_\rho(\tilde{\rho}_t - \omega_\rho) + a_\rho \nabla_{\tilde{\rho}, t} + \gamma_\rho^- \tilde{\psi}_t^- + \gamma_\rho^+ \tilde{\psi}_t^+, \label{eq:rec_rho} \\
+  h_{i,t+1} &= \omega_{h,i} + \phi_{h,i}(h_{i,t} - \omega_{h,i}) + a_{h,i} \nabla_{h_i, t} + \delta_{h,i} \mathbf{1}_{\{e_{i,t} < 0\}} \nabla_{h_i, t} + \gamma_{h,i} \tilde{\psi}_t^{\mathrm{tot}}, \label{eq:rec_h}
+\end{align}
+for $i = 1, \dots, N$, where $\delta_{h,i}$ captures asymmetric leverage volatility dynamics \citep{glosten1993relation}, and $\gamma_\rho^-, \gamma_\rho^+, \gamma_{h,i}$ govern instantaneous shock-gated jumps. Setting $\gamma_\rho^- = \gamma_\rho^+ = \gamma_{h,i} = 0$ nests the pure score-driven network benchmark (\texttt{GAS-t Net}, retaining leverage $\delta_{h,i}$), enabling an exact likelihood-ratio test of shock-adaptive filtering.
+
+Each orthogonal structural shock's conditional variance $\sigma_{u,m,t}^2 = \exp(2 h_{u,m,t})$ follows a univariate Student-$t$ score-driven recursion:
+\begin{equation}
+  h_{u,m,t+1} = \omega_{u,m} + \phi_{u,m}(h_{u,m,t} - \omega_{u,m}) + a_{u,m}\!\left(\frac{\nu_{u,m}+1}{\nu_{u,m}-2 + u_{m,t}^2 e^{-2h_{u,m,t}}} u_{m,t}^2 e^{-2h_{u,m,t}} - 1\right).
+  \label{eq:shock_vol}
+\end{equation}
+
+\begin{theorem}[Stationarity, Filter Invertibility, and Local KL Optimality]
+\label{thm:asymp}
+Suppose $(r_t, u_t)$ is strictly stationary and ergodic with $\mathbb{E}[\log^+\|r_t\|] < \infty$ and $\mathbb{E}[\log^+\|u_t\|] < \infty$, $|\phi_\rho| < 1$, $|\phi_{h,i}| < 1$, $a_\rho > 0$, and $a_{h,i} > 0$. Let $f_t = (\tilde{\rho}_t, h_{1,t}, \dots, h_{N,t})^\top$ evolve via the smooth recursion \eqref{eq:rec_rho}--\eqref{eq:rec_h} (with $\delta_{h,i} = 0$, or replacing $\mathbf{1}_{\{e_{i,t} < 0\}}$ by a smooth logistic gate $\sigma(-\kappa e_{i,t})$) on a compact state space $\mathcal{F} \subset \mathbb{R}^{N+1}$, written $f_{t+1} = \Phi_t(f_t)$.
+\begin{enumerate}[label=(\roman*),nosep]
+  \item \textbf{Filter Invertibility:} If the expected log-Lipschitz contraction condition
+  \begin{equation*}
+    \mathbb{E}\!\left[\log \sup_{f \in \mathcal{F}} \left\|\frac{\partial \Phi_t(f)}{\partial f^\top}\right\|\right] < 0
+  \end{equation*}
+  holds, then for any two initializations $f_1, f_1' \in \mathcal{F}$, $\|\hat{f}_t(f_1) - \hat{f}_t(f_1')\| \xrightarrow{\text{e.a.s.}} 0$ exponentially almost surely as $t \to \infty$, and $\hat{f}_t$ converges to a unique strictly stationary and ergodic solution.
+  \item \textbf{Local KL Divergence Reduction:} Conditional on $u_t$ and under the regularity conditions of \citet{blasques2015information} on the true conditional density $p_t^0$, for fixed exogenous states and sufficiently small positive step sizes $(a_\rho, a_{h,i})$, the score-update component $f_t + A \nabla_t$ strictly reduces the local Kullback--Leibler divergence $\mathrm{KL}\big(p_t^0 \,\|\, p(\cdot \mid \mathcal{F}_{t-1}, u_t; f)\big)$ whenever $\nabla_t \neq 0$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Network Amplification Index, Estimation, and Pillar 2 Predictive Filtering}
+
+From the filtered Pillar 1 structural states $(\rho_t, h_t, \Sigma_{u,t|t-1})$, the exact conditional return covariance is $\Sigma_{r,t|t-1} = M(\rho_t)\big(B \Sigma_{u,t|t-1} B^\top + \Omega_t\big)M(\rho_t)^\top$. We define the structural \emph{Network Amplification Share Index} ($\mathrm{NASI}_t$) as the fraction of total system variance attributable to endogenous cross-market propagation rather than direct shocks or standalone idiosyncratic risk:
+\begin{equation}
+  \mathrm{NASI}_t = 1 - \frac{\mathrm{tr}\!\big(B \Sigma_{u,t|t-1} B^\top + \Omega_t\big)}{\mathrm{tr}\!\big(\Sigma_{r,t|t-1}\big)} \in [0, 1).
+  \label{eq:nasi}
+\end{equation}
+
+\paragraph{Pillar 2: Causal Predictive Covariance Filter for Out-of-Sample VaR/ES and Portfolios.}
+While Pillar 1 identifies structural shock exposures, SDF risk premia, and excess contagion $\rho_t$ above permanent interdependence $C_0$, strictly causal one-step-ahead forecasting (where $u_t$ is unobserved at $t-1$) faces an additional empirical reality: bilateral cross-asset correlations can reverse sign across macroeconomic regimes (most notably the 2022--2023 equity--bond correlation flip from negative to positive). To capture both shock-induced volatility surges and time-varying bilateral correlations without look-ahead bias, Pillar 2 couples shock-gated asymmetric Student-$t$ marginal scales $D_{r,t} = \mathrm{diag}(e^{2h_{r,i,t}})$ (driven by the training-centered log shock energy $\tilde{\psi}_{t,\mathrm{log}}^{\mathrm{tot}} = \log(1 + \frac{1}{M}\|u_t\|_2^2) - \bar{c}_{\mathrm{tot}}$) with a robust Student-$t$ score-driven dynamic correlation matrix $C_t = \mathrm{diag}(Q_t)^{-1/2} Q_t \mathrm{diag}(Q_t)^{-1/2}$:
+\begin{equation}
+  Q_{t+1} = (1 - a_c - b_c) C_0 + a_c w_t^{\mathrm{ret}} (\tilde{z}_t \tilde{z}_t^\top) + b_c Q_t + g_c \tilde{\psi}_{t,\mathrm{log}}^- W,
+  \label{eq:pred_corr}
+\end{equation}
+where $\tilde{\psi}_{t,\mathrm{log}}^- = \log\!\big(1 + \frac{1}{M}\sum_{m=1}^M u_{m,t}^2 \mathbf{1}_{\{s_{\mathrm{adv},m}u_{m,t} > 0\}}\big) - \bar{c}_-$ is the training-centered adverse log shock energy, $\tilde{z}_t = D_{r,t}^{-1/2}(r_t - \hat{\mu}_t)$ (with $\hat{\mu}_t$ set to the expanding-window sample mean to avoid return-forecast noise in minimum-variance weights), and $w_t^{\mathrm{ret}} = (\nu_m + N)/(\nu_m - 2 + \tilde{z}_t^\top C_t^{-1} \tilde{z}_t)$. A spectral floor $\lambda_{\min}(C_t) \ge 10^{-4}$ guarantees positive definiteness under extreme shocks. To track real-time cross-market co-movement in out-of-sample monitoring, we compute the \emph{Mean Absolute Dynamic Correlation}, $\mathrm{MADC}_t = \frac{100}{N(N-1)}\sum_{i \neq j}|C_{ij,t}|$. Setting the shock gates to zero in Pillar 2 yields a shock-free Student-$t$ GAS dynamic correlation ablation (denoted \texttt{GAS-t Net} in OOS tables for consistency).
+
+For any portfolio weight vector $w \in \mathbb{R}^N$ with conditional mean $\mu_{p,t} = w^\top \hat{\mu}_t$ and variance $\sigma_{p,t}^2 = w^\top \hat{\Sigma}_{t|t-1} w$, closed-form one-step-ahead Student-$t_{\nu_m}$ VaR and ES at tail level $\alpha \in (0, 1)$ are:
+\begin{align}
+  \mathrm{VaR}_{\alpha, t} &= \mu_{p,t} + \sigma_{p,t}\sqrt{\frac{\nu_m - 2}{\nu_m}}\, t_{\nu_m}^{-1}(\alpha), \label{eq:var} \\
+  \mathrm{ES}_{\alpha, t} &= \mu_{p,t} - \sigma_{p,t}\sqrt{\frac{\nu_m - 2}{\nu_m}}\,\frac{f_{t_{\nu_m}}(t_{\nu_m}^{-1}(\alpha))}{\alpha}\frac{\nu_m + \big(t_{\nu_m}^{-1}(\alpha)\big)^2}{\nu_m - 1}. \label{eq:es}
+\end{align}
+
+\begin{table}[!htbp]
+\centering
+\caption{Algorithm 1: SAS-NP Alternating IRLS--MLE Estimation and Causal Predictive Filtering}
+\small
+\begin{tabular}{p{0.94\textwidth}}
+\toprule
+\textbf{Input:} Excess returns $\{r_t\}_{t=1}^T$, causal shocks $\{u_t\}_{t=1}^T$, pre-sample network matrix $W$ ($\varrho(W)=1$). \\
+\textbf{Pillar 1 (Structural Identification \& SDF Pricing):} \\
+1.\ Estimate univariate Student-$t$ GAS shock-volatility filters \eqref{eq:shock_vol} for $m=1,\dots,M$ to obtain $\Sigma_{u,t|t-1}$. \\
+2.\ Precompute eigenvalues $\{\mu_k\}_{k=1}^N$ of $W$ and centered accelerators $(\tilde{\psi}_t^{\mathrm{tot}}, \tilde{\psi}_t^-, \tilde{\psi}_t^+)$. \\
+3.\ \textbf{Repeat} for $j = 1, \dots, J_{\max}$ outer iterations: \\
+\quad (a) Holding $(\alpha_0, B, \lambda, C_0)$ fixed, maximize $\sum_{t=1}^T \ell_t$ over dynamic score and shock-gate parameters via L-BFGS-B using the $O(T \cdot N)$ spectral kernel; filter $(\rho_t, h_t, w_t)$. \\
+\quad (b) Holding $(\rho_t, h_t, w_t)$ fixed, update $(\alpha_0, B, \lambda)$ in closed form via Student-$t$ IRLS with weights $w_t e^{-2h_{i,t}}$, and update $C_0$ as the $w_t$-weighted shrunk residual correlation matrix. \\
+4.\ Compute structural exposures $\tilde{B}_t = M(\rho_t)B$, SDF risk premia \eqref{eq:mu_decomp}, and $\mathrm{NASI}_t$ \eqref{eq:nasi}. \\
+\textbf{Pillar 2 (Causal Expanding-Window Predictive Risk \& Portfolio Engine):} \\
+5.\ On each expanding block $[t_b, t_{b+1})$, re-estimate shock-gated Student-$t$ marginal scales $D_{r,t}$ and correlation recursion \eqref{eq:pred_corr} strictly on $t < t_b$; filter $\hat{\Sigma}_{t|t-1} = D_{r,t}^{1/2} C_t D_{r,t}^{1/2}$, $\mathrm{MADC}_t$, closed-form $\mathrm{VaR}_{\alpha,t}/\mathrm{ES}_{\alpha,t}$ \eqref{eq:var}--\eqref{eq:es}, and weekly GMV weights causally for $t \in [t_b, t_{b+1})$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Data and Causal Structural Shock Identification}
+\label{sec:data}
+% ============================================================================
+
+We assemble a synchronous daily dataset of liquid U.S.-listed exchange-traded funds and market indices spanning April 11, 2007 through November 30, 2026 ($4{,}940$ common trading days). Using synchronously traded U.S.-exchange instruments eliminates non-synchronous close-time distortions across international time zones. After an initial 250-day expanding-window burn-in for causal shock orthogonalization, our aligned analysis sample covers April 9, 2008 to November 30, 2026 ($T = 4{,}689$ trading days).
+
+Our cross-market asset universe consists of $N = 8$ global markets: U.S.\ equities (\texttt{SPY}), developed international equities (\texttt{EFA}, MSCI EAFE), emerging market equities (\texttt{EEM}, MSCI EM), long-term U.S.\ sovereign bonds (\texttt{TLT}, 20+ year Treasuries), investment-grade corporate bonds (\texttt{LQD}), high-yield corporate credit (\texttt{HYG}), gold (\texttt{GLD}), and the U.S.\ dollar index (\texttt{UUP}). Daily excess returns (in percentage points) are computed as $r_{i,t} = 100 \cdot \Delta \log P_{i,t} - r_{f,t-1}$, where $r_{f,t-1}$ is the lagged 13-week U.S.\ Treasury bill yield (\texttt{\^{}IRX}) converted to a daily rate.
+
+To avoid mechanical endogeneity, our $M = 4$ structural economic shock proxies are constructed from \emph{strictly disjoint} market instruments:
+\begin{enumerate}[nosep]
+  \item \textbf{Monetary Policy Surprise ($\mathrm{MP}$):} $-100 \cdot \Delta\log(\texttt{SHY}_t)$, capturing unexpected upward shifts in short-term (1--3 year) Treasury yields (hawkish tightening), following \citet{gertler2015monetary} and \citet{nakamura2018high}.
+  \item \textbf{Inflation Expectation Surprise ($\mathrm{INF}$):} $100 \cdot (\Delta\log\texttt{TIP}_t - \Delta\log\texttt{IEF}_t)$, measuring real-time shifts in market-implied breakeven inflation via TIPS outperformance over nominal intermediate Treasuries.
+  \item \textbf{Energy / Geopolitical Supply Shock ($\mathrm{EN}$):} $100 \cdot \Delta\log(\texttt{USO}_t)$, capturing unexpected WTI crude oil disturbances.
+  \item \textbf{Macro-Financial Uncertainty Shock ($\mathrm{UNC}$):} $100 \cdot \Delta\log(\texttt{VIX}_t)$, capturing unexpected innovations in 30-day forward implied equity volatility.
+\end{enumerate}
+
+To ensure strict ex-ante unexpectedness ($\mathbb{E}_{t-1}[u_t] = 0$) with zero look-ahead bias, we estimate an expanding-window $\mathrm{VAR}(2)$ on $z_t = (\mathrm{MP}_t, \mathrm{INF}_t, \mathrm{EN}_t, \mathrm{UNC}_t)^\top$ re-estimated every 21 trading days using only observations $\le t-1$, orthogonalize the one-step-ahead forecast errors $\tilde{u}_t = z_t - \hat{\mathbb{E}}_{t-1}[z_t]$ via the Cholesky factor $L_{t-1}$ (ordering $\mathrm{MP} \to \mathrm{INF} \to \mathrm{EN} \to \mathrm{UNC}$, with reversed ordering verified in robustness tests), and standardize $u_t = L_{t-1}^{-1}\tilde{u}_t$. Similarly, the baseline exposure matrix $W$ is constructed strictly from the initial training window ($t \le 1{,}000$) shrunk signed correlation matrix (normalized to unit spectral radius) with zero look-ahead.
+
+\begin{table}[!htbp]
+\centering
+\caption{Descriptive Statistics of Daily Excess Returns and Strictly Causal Structural Shocks (2008--2026, $T = 4{,}689$)}
+\label{tab:desc}
+\small
+\begin{tabular}{llrrrrrr}
+\toprule
+Ticker & Market / Shock & Mean & Std.\ Dev. & Skewness & Kurtosis & Min & Max \\
+\midrule
+\multicolumn{8}{l}{\textit{Panel A: Global Multi-Asset Daily Excess Returns (\%)}} \\
+\texttt{SPY} & U.S.\ Equity       & 0.0374 & 1.2428 & $-0.3056$ & 17.30 & $-11.59$ & 13.56 \\
+\texttt{EFA} & Dev.\ Equity       & 0.0127 & 1.3665 & $-0.3365$ & 16.73 & $-11.84$ & 14.74 \\
+\texttt{EEM} & EM Equity          & 0.0077 & 1.7360 & $0.0877$  & 20.87 & $-17.63$ & 20.51 \\
+\texttt{TLT} & Sovereign Bond     & 0.0034 & 0.9581 & $0.0138$  &  6.18 & $-6.90$  &  7.25 \\
+\texttt{LQD} & IG Credit          & 0.0094 & 0.5592 & $-0.4533$ & 60.43 & $-9.56$  &  9.32 \\
+\texttt{HYG} & HY Credit          & 0.0136 & 0.6842 & $0.3543$  & 43.99 & $-8.45$  & 11.57 \\
+\texttt{GLD} & Gold               & 0.0222 & 1.1502 & $-0.4123$ & 10.22 & $-10.86$ & 10.69 \\
+\texttt{UUP} & U.S.\ Dollar       & 0.0044 & 0.4997 & $-0.0838$ &  6.54 & $-3.27$  &  3.71 \\
+\midrule
+\multicolumn{8}{l}{\textit{Panel B: Strictly Causal Orthogonalized Economic Shocks (Standardized)}} \\
+\texttt{MP}  & Monetary Policy    & 0.0457    & 0.9299 & $-0.7303$ & 15.69 & $-11.70$ &  6.81 \\
+\texttt{INF} & Inflation Exp.     & $-0.0059$ & 0.9016 & $-0.5488$ & 25.14 & $-11.98$ &  9.58 \\
+\texttt{EN}  & Energy / Geopol.   & $-0.0102$ & 1.0603 & $-1.1802$ & 17.96 & $-14.09$ &  6.54 \\
+\texttt{UNC} & Uncertainty (VIX)  & 0.0162    & 1.1154 & $0.9953$  &  8.94 & $-5.00$  & 11.02 \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\footnotesize\textit{Notes:} Sample covers April 9, 2008 to November 30, 2026 ($T = 4{,}689$ trading days). All Jarque--Bera tests reject Gaussianity at $p < 0.001$. Causal shocks are expanding-window $\mathrm{VAR}(2)$ Cholesky forecast errors using instruments disjoint from Panel A.
+\end{flushleft}
+\end{table}
+
+Table~\ref{tab:desc} highlights two critical stylized facts, illustrated visually in Figure~\ref{fig:shocks_net}. First, every asset class exhibits severe leptokurtosis, ranging from $6.18$ for sovereign bonds to $60.43$ for investment-grade credit and $43.99$ for high-yield credit, strongly motivating our heavy-tailed multivariate Student-$t$ specification. Second, the causal economic shocks are near-zero-mean, near-unit-variance, and strongly fat-tailed (kurtosis $8.94$--$25.14$), capturing extreme policy and geoeconomic surprises such as the $-14.09\sigma$ energy collapse in April 2020 and $+11.02\sigma$ uncertainty spikes, while the pre-sample signed network matrix $W$ cleanly distinguishes positive risk-on co-movement (\texttt{SPY}--\texttt{EFA}--\texttt{EEM}--\texttt{HYG}) from negative flight-to-safety linkages (\texttt{TLT} and \texttt{UUP} versus equities).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig5_shocks_and_network.pdf}
+  \caption{Strictly Causal Expanding-Window Structural Economic Shocks (2008--2026, Left) and Pre-Sample Signed Network Exposure Matrix $W$ (Right).}
+  \label{fig:shocks_net}
+\end{figure}
+
+% ============================================================================
+\section{Monte Carlo Finite-Sample Validation}
+\label{sec:mc}
+% ============================================================================
+
+Before turning to empirical data, we conduct a Monte Carlo study ($30$ replications each for $T \in \{1{,}000, 2{,}500\}$, $N = 5$, $M = 4$) simulating directly from the exact SAS-NP data generating process with $\nu = 7.0$, $\phi_\rho = 0.97$, $a_\rho = 0.025$, shock contagion gates $\gamma_\rho^- = 0.04$ and $\gamma_\rho^+ = 0.005$, $\phi_h = 0.96$, $a_h = 0.04$, and $\gamma_h = 0.03$. We also directly test filter invertibility by initializing two trajectories at extreme opposite values ($\tilde{\rho}_1 = +3.0$ vs.\ $-3.0$) over $T = 500$ steps and measuring their maximum discrepancy over the final $50$ observations.
+
+\begin{table}[!htbp]
+\centering
+\caption{Monte Carlo Finite-Sample Properties and Filter Invertibility of SAS-NP}
+\label{tab:mc}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+ & & \multicolumn{3}{c}{$T = 1{,}000$} & \multicolumn{3}{c}{$T = 2{,}500$} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8}
+Parameter & True & Mean & Bias & RMSE & Mean & Bias & RMSE \\
+\midrule
+$\nu$ (Tail DoF)             & 7.000 & 7.783 & $+0.783$ & 0.794 & 7.673 & $+0.673$ & 0.675 \\
+$\omega_\rho$ (Eq.\ Contag.) & 0.450 & 0.413 & $-0.037$ & 0.068 & 0.409 & $-0.041$ & 0.050 \\
+$\phi_\rho$ (Contag.\ Pers.) & 0.970 & 0.964 & $-0.006$ & 0.018 & 0.970 & $-0.000$ & 0.007 \\
+$a_\rho$ (Contag.\ Score)    & 0.025 & 0.024 & $-0.001$ & 0.006 & 0.023 & $-0.002$ & 0.003 \\
+$\gamma_\rho^-$ (Adv.\ Gate) & 0.040 & 0.049 & $+0.009$ & 0.026 & 0.045 & $+0.005$ & 0.012 \\
+$\gamma_\rho^+$ (Ben.\ Gate) & 0.005 & 0.009 & $+0.004$ & 0.018 & 0.011 & $+0.006$ & 0.012 \\
+$\bar{\phi}_h$ (Vol.\ Pers.) & 0.960 & 0.950 & $-0.010$ & 0.014 & 0.957 & $-0.003$ & 0.007 \\
+$\bar{a}_h$ (Vol.\ Score)    & 0.040 & 0.037 & $-0.003$ & 0.007 & 0.039 & $-0.001$ & 0.004 \\
+$\bar{\gamma}_h$ (Vol.\ Gate)& 0.030 & 0.029 & $-0.001$ & 0.012 & 0.033 & $+0.003$ & 0.007 \\
+\midrule
+\multicolumn{2}{l}{Latent Path $\mathrm{Corr}(\hat{\rho}_t, \rho_t^{\mathrm{true}})$} & \multicolumn{3}{c}{0.9800} & \multicolumn{3}{c}{0.9940} \\
+\multicolumn{2}{l}{Shock Loading Matrix RMSE ($\hat{B}$)} & \multicolumn{3}{c}{0.0226} & \multicolumn{3}{c}{0.0163} \\
+\multicolumn{2}{l}{Invertibility $\max_{t > 450}|\hat{\rho}_t^{(+3)} - \hat{\rho}_t^{(-3)}|$} & \multicolumn{6}{c}{$1.11 \times 10^{-16}$ (verified)} \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\footnotesize\textit{Notes:} Results across 30 Monte Carlo replications per sample size ($N=5, M=4$). $\bar{\phi}_h, \bar{a}_h, \bar{\gamma}_h$ report cross-asset averages.
+\end{flushleft}
+\end{table}
+
+Table~\ref{tab:mc} and Figure~\ref{fig:mc} confirm strong finite-sample performance. Every dynamic and shock-gate parameter exhibits small bias and RMSE that contracts sharply as $T$ increases from $1{,}000$ to $2{,}500$ (e.g., $\gamma_\rho^-$ RMSE falls from $0.026$ to $0.012$; $\phi_\rho$ RMSE falls from $0.018$ to $0.007$; $\hat{B}$ RMSE falls from $0.0226$ to $0.0163$). Moreover, the filtered contagion trajectory tracks the true unobserved path with $0.9800$ correlation at $T=1{,}000$ and $0.9940$ at $T=2{,}500$, while extreme opposite initializations ($\tilde{\rho}_1 = \pm 3.0$) contract exponentially to machine precision ($1.11 \times 10^{-16}$), empirically confirming Theorem~\ref{thm:asymp}(i).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig6_mc_validation.pdf}
+  \caption{Monte Carlo Finite-Sample RMSE Decay ($T = 1{,}000$ vs.\ $2{,}500$) and Exponential Filter Invertibility Contraction Across Extreme Initializations ($\tilde{\rho}_1 = \pm 3.0$).}
+  \label{fig:mc}
+\end{figure}
+
+% ============================================================================
+\section{Empirical Results}
+\label{sec:empirical}
+% ============================================================================
+
+\subsection{Full-Sample Structural Estimation and Nested Hypothesis Tests}
+
+Table~\ref{tab:nested} compares the full-sample fit ($T = 4{,}689$) of our nested model hierarchy, where each model's static or dynamic parameters are estimated by maximum likelihood: Static Gaussian Network (\texttt{Static-N}), Static Student-$t$ Network (\texttt{Static-t}), Score-Driven Student-$t$ Network without shock gating (\texttt{GAS-t Net}, retaining leverage $\delta_{h,i}$), and the full \texttt{SAS-NP} specification. Parameter counts $k$ explicitly include the $N(N-1)/2 = 28$ free off-diagonal correlation entries of $C_0$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Full-Sample Nested Model Comparison, Likelihood-Ratio Tests, and Core SAS-NP Estimates (2008--2026)}
+\label{tab:nested}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+\multicolumn{7}{l}{\textit{Panel A: Nested Model Hierarchy and Information Criteria ($T = 4{,}689$)}} \\
+Model & Log-Lik. & Params ($k$) & AIC & BIC & LR Stat.\ & $p$-value \\
+\midrule
+Static-N        & $-34{,}756.0$ &  81 & $69{,}674.1$ & $70{,}196.8$ & --- & --- \\
+Static-t        & $-26{,}490.6$ &  82 & $53{,}145.1$ & $53{,}674.3$ & $16{,}530.9$ & $< 0.001$ \\
+GAS-t Net       & $-23{,}894.5$ & 108 & $48{,}005.1$ & $48{,}702.0$ &  $5{,}192.1$ & $< 0.001$ \\
+\textbf{SAS-NP} & $\mathbf{-23{,}784.1}$ & \textbf{118} & $\mathbf{47{,}804.1}$ & $\mathbf{48{,}565.6}$ & $\mathbf{220.96}$ & $\mathbf{< 0.001}$ \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel B: SAS-NP Core Network, Tail, and Structural Risk-Price Estimates}} \\
+Parameter & $\nu$ & $\omega_\rho$ & $\phi_\rho$ & $a_\rho$ & $\gamma_\rho^-$ & $\gamma_\rho^+$ \\
+\midrule
+Estimate  & $8.082^{***}$ & $0.156^{***}$ & $0.9927^{***}$ & $0.0038^{***}$ & $0.0030^{*}$ & $0.0027$ \\
+(Profile OPG SE) & $(0.231)$ & $(0.029)$ & $(0.0014)$ & $(0.0004)$ & $(0.0018)$ & $(0.0018)$ \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel C: Decomposed Shock-Gate Diagnostics and Structural Risk Prices $\hat{\lambda}$}} \\
+\multicolumn{3}{l}{Vol.-Gate Profile LR ($\mathrm{df}=8$): $637.36$ ($p < 0.001$)} & \multicolumn{4}{l}{Contag.-Gate Profile LR ($\mathrm{df}=2$): $45.88$ ($p < 0.001$)} \\
+\multicolumn{3}{l}{Wald Asymmetry ($H_0: \gamma_\rho^- = \gamma_\rho^+$): $0.006$ ($p = 0.941$)} & \multicolumn{4}{l}{$\hat{\lambda} = (-0.136,\; +0.127,\; -0.183,\; -0.102)$} \\
+\bottomrule
+\end{tabular}%
+}
+\begin{flushleft}
+\footnotesize\textit{Notes:} Each LR statistic in Panel A tests the specification against the immediately preceding nested model ($\mathrm{df} = 1, 26, 10$, respectively). \texttt{GAS-t Net} excludes shock gates ($\gamma_\rho^\pm = \gamma_{h,i} = 0$) while retaining leverage $\delta_{h,i}$. Standard errors in Panel B are profile OPG standard errors computed over the 6 scalar network/tail parameters holding asset-level parameters fixed. $^{***}$, $^{**}$, $^{*}$ denote $1\%$, $5\%$, and $10\%$ significance.
+\end{flushleft}
+\end{table}
+
+Every nested restriction is decisively rejected. Moving from Gaussian to Student-$t$ innovations improves the log-likelihood by $8{,}265.5$ points ($\hat{\nu} = 8.08$, $t = 34.9$). Allowing time-varying score-driven contagion and volatility adds $2{,}596.0$ log-likelihood points ($\hat{\phi}_\rho = 0.9927$, $\hat{a}_\rho = 0.0038$, $t = 9.55$). Crucially, adding the exogenous shock-adaptive gate improves the log-likelihood by a further $110.5$ points ($\mathrm{LR} = 220.96$, $\mathrm{df} = 10$, $p < 0.001$), lowering AIC by $201.0$ points and BIC by $136.4$ points. Decomposed profile likelihood-ratio tests in Panel C show that both the eight volatility shock gates ($\mathrm{LR} = 637.36$, $p < 0.001$, with $\hat{\gamma}_{h,i} > 0$ for all eight assets) and the two contagion shock gates ($\mathrm{LR} = 45.88$, $p < 0.001$) contribute significantly, whereas a Wald test of $H_0: \gamma_\rho^- = \gamma_\rho^+$ ($p = 0.941$) indicates that contagion intensity reacts roughly symmetrically to large adverse and benign economic surprises. Finally, the structural risk prices carry economically intuitive signs: $\hat{\lambda}_{\mathrm{UNC}} = -0.1018$ and $\hat{\lambda}_{\mathrm{MP}} = -0.1363$ imply that assets hedging uncertainty spikes or hawkish tightening earn negative risk premia, whereas equities and credit command positive risk compensation \citep{bollerslev2009expected,carr2009variance}.
+
+\subsection{Direct vs.\ Network-Amplified Shock Pricing and Crisis Regimes}
+
+Table~\ref{tab:decomp} and Figure~\ref{fig:decomp} decompose each asset's exposure to unexpected uncertainty shocks and its annualized structural SDF risk premium into direct and network-amplified components using Proposition~\ref{prop:decomp}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Asset-Level Volatility Dynamics, Uncertainty Shock Loadings, and Decomposed Annualized SDF Risk Premia}
+\label{tab:decomp}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Market & $\phi_{h,i}$ & $a_{h,i}$ & $\delta_{h,i}$ & $\gamma_{h,i}$ & $B_{i,\mathrm{UNC}}^{\mathrm{dir}}$ & $B_{i,\mathrm{UNC}}^{\mathrm{net}}$ & $\mu_i^{\mathrm{dir}}$ (\% p.a.) & $\mu_i^{\mathrm{net}}$ (\% p.a.) \\
+\midrule
+U.S.\ Equity (\texttt{SPY})  & 0.961 & 0.024 & 0.011 & 0.025 & $-0.553$ & $-0.041$ & 8.06 & $+0.48$ \\
+Dev.\ Equity (\texttt{EFA})  & 0.986 & 0.009 & 0.013 & 0.010 & $-0.534$ & $-0.042$ & 9.85 & $+0.46$ \\
+EM Equity (\texttt{EEM})     & 0.981 & 0.016 & 0.008 & 0.012 & $-0.611$ & $-0.039$ & 8.69 & $+0.48$ \\
+Sov.\ Bond (\texttt{TLT})    & 0.989 & 0.017 & 0.003 & 0.008 & $+0.026$ & $+0.028$ & 9.75 & $-0.27$ \\
+IG Credit (\texttt{LQD})     & 0.982 & 0.023 & 0.008 & 0.014 & $-0.052$ & $-0.014$ & 6.59 & $+0.33$ \\
+HY Credit (\texttt{HYG})     & 0.988 & 0.033 & 0.018 & 0.017 & $-0.156$ & $-0.038$ & 4.07 & $+0.43$ \\
+Gold (\texttt{GLD})          & 0.990 & 0.029 & $-0.004$ & 0.005 & $-0.019$ & $-0.006$ & 6.61 & $+0.18$ \\
+U.S.\ Dollar (\texttt{UUP})  & 0.990 & 0.019 & $-0.001$ & 0.005 & $+0.033$ & $+0.027$ & $-3.80$ & $-0.42$ \\
+\bottomrule
+\end{tabular}%
+}
+\begin{flushleft}
+\footnotesize\textit{Notes:} $B_{i,\mathrm{UNC}}^{\mathrm{dir}}$ and $B_{i,\mathrm{UNC}}^{\mathrm{net}} = ((M(\bar{\rho})-I_N)B)_{i,\mathrm{UNC}}$ measure daily percentage return responses to a $+1\sigma$ unexpected uncertainty shock. $\mu_i^{\mathrm{dir}}$ and $\mu_i^{\mathrm{net}}$ report sample-average annualized direct and network-amplified SDF risk premia (\% per annum); note that \texttt{TLT}'s high direct macro-shock premium reflects its strong negative duration exposure to hawkish monetary surprises ($B_{\mathrm{TLT,MP}} = -0.568$) combined with $\hat{\lambda}_{\mathrm{MP}} = -0.136$, partially offset by negative non-macro convenience/intercept terms ($\alpha_0$) during the 2022--2023 bond bear market.
+\end{flushleft}
+\end{table}
+
+Two striking economic patterns emerge. First, cross-market contagion magnifies downside risk unevenly across asset classes: emerging market equities suffer the steepest direct uncertainty loss ($-0.611\%$ per $1\sigma$ shock), while for high-yield credit, network amplification ($-0.038\%$) adds nearly $25\%$ to the direct uncertainty exposure ($-0.156\%$). Conversely, for safe-haven assets---\texttt{TLT} and \texttt{UUP}---network amplification ($+0.028\%$ and $+0.027\%$) nearly \emph{doubles} their positive flight-to-safety rally during uncertainty shocks, earning negative network-amplified risk premia ($-0.27\%$ and $-0.42\%$ p.a.) as investors pay for endogenous crisis hedging. Second, volatility leverage $\delta_{h,i}$ is positive for all equity and credit markets (peaking at $0.018$ for HY credit) but slightly negative for safe havens (\texttt{GLD} $-0.004$, \texttt{UUP} $-0.001$), reflecting inverted flight-to-safety asymmetry.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig2_shock_pricing_decomposition.pdf}
+  \caption{Direct vs.\ Network-Amplified Structural Shock Loadings and Annualized SDF Risk Premia across Eight Global Asset Classes.}
+  \label{fig:decomp}
+\end{figure}
+
+Table~\ref{tab:episodes}, Figure~\ref{fig:regime_nasi}, and Figure~\ref{fig:contagion} examine how structural contagion intensity $\rho_t$ and $\mathrm{NASI}_t$ evolve across major macroeconomic regimes from 2008 to 2026. Because SAS-NP separates permanent interdependence $C_0$ from crisis contagion $\rho_t W$, $\rho_t$ remains close to zero during the 2017--2019 calm expansion ($\bar{\rho}_t = 0.028$, $\mathrm{NASI} = 2.64\%$). During broad systemic crises, however, endogenous amplification surges by a factor of $7\times$ to $11\times$: $\mathrm{NASI}_t$ averages $18.98\%$ in the GFC, $20.36\%$ in the Eurozone debt crisis, $22.08\%$ during the 2022--2023 inflation and monetary tightening cycle, and $29.59\%$ during the 2020 COVID-19 crisis (peak $\rho_t = 0.384$). Interestingly, the 2025--2026 geoeconomic and trade-policy period exhibits elevated standalone asset volatility ($10.19\%$ vs.\ $7.65\%$ in 2017--2019) and high bilateral dynamic correlation spikes in Figure~\ref{fig:contagion}(b), yet low excess Leontief contagion ($\bar{\rho}_t = 0.024$, $\mathrm{NASI} = 2.07\%$)---indicating that 2025--2026 disturbances remained largely absorbed through direct fundamental repricing and bilateral repricing rather than cascading into a GFC- or COVID-style systemic credit-equity spiral.
+
+\begin{table}[!htbp]
+\centering
+\caption{Regime Comparison of Filtered Contagion Intensity ($\rho_t$) and Network Amplification Share ($\mathrm{NASI}_t$)}
+\label{tab:episodes}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Historical Regime & Days & Mean $\rho_t$ & Peak $\rho_t$ & NASI (\%) & Shock Share (\%) & Ann.\ Vol.\ (\%) \\
+\midrule
+Full Sample (2008--2026)             & 4{,}689 & 0.092 & 0.384 &  8.10 & 37.86 & 10.13 \\
+\midrule
+Calm Expansion (2017--2019)          &   754   & 0.028 & 0.198 &  2.64 & 44.23 &  7.65 \\
+Global Financial Crisis (2008--2009) &   209   & 0.218 & 0.324 & 18.98 & 22.46 & 21.51 \\
+Eurozone Debt Crisis (2011--2012)    &   232   & 0.229 & 0.361 & 20.36 & 33.84 & 10.75 \\
+COVID-19 Shock (2020)                &    92   & 0.297 & 0.384 & 29.59 & 39.22 & 16.73 \\
+Inflation \& Tightening (2022--2023) &   375   & 0.249 & 0.361 & 22.08 & 44.99 & 12.47 \\
+Geoeconomic Shocks (2025--2026)      &   479   & 0.024 & 0.159 &  2.07 & 33.82 & 10.19 \\
+\bottomrule
+\end{tabular}%
+}
+\begin{flushleft}
+\footnotesize\textit{Notes:} NASI (\%) is $100 \times \mathrm{NASI}_t$ from \eqref{eq:nasi}. Shock Share (\%) is the proportion of total system variance attributable to direct plus network-amplified structural economic shocks. Ann.\ Vol.\ (\%) is cross-market average annualized idiosyncratic volatility.
+\end{flushleft}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig7_regime_nasi.pdf}
+  \caption{Cross-Regime Comparison of Network Amplification Share ($\mathrm{NASI}_t$), Structural Shock Variance Share, Peak Contagion Intensity ($\max\rho_t$), and Idiosyncratic Volatility (2008--2026).}
+  \label{fig:regime_nasi}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig1_contagion_dynamics.pdf}
+  \caption{Filtered Cross-Market Contagion Intensity (2008--2026) and Real-Time Out-of-Sample Mean Absolute Dynamic Correlation (MADC) vs.\ Diebold--Yilmaz Rolling VAR Connectedness (2012--2026).}
+  \label{fig:contagion}
+\end{figure}
+
+\subsection{Real-Time Shock Detection: COVID-19 Event Study}
+
+Figure~\ref{fig:covid} zooms in on the onset of the 2020 COVID-19 shock (January--June 2020) to contrast real-time out-of-sample systemic co-movement detection between SAS-NP's Pillar 2 Mean Absolute Dynamic Correlation ($\mathrm{MADC}_t$) and the \citet{diebold2012better} 250-day rolling VAR Total Connectedness Index (TCI). As early pandemic news triggered energy and uncertainty shocks in late January and early February 2020, SAS-NP's shock-adaptive filter jumped immediately from $31.0\%$ to $40.3\%$---flagging heightened cross-market co-movement a full month \emph{before} the mid-March $-5\%$ daily portfolio crashes. By contrast, rolling VAR TCI remained completely flat around $67\%$ throughout February and early March, reacting only after the worst losses had already materialized and subsequently remaining artificially elevated near $74\%$ due to rolling-window smearing.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.94\textwidth]{fig4_covid_event_study.pdf}
+  \caption{COVID-19 Event Study (January--June 2020): Instantaneous Shock-Adaptive Dynamic Correlation (MADC) by SAS-NP vs.\ Lagged Rolling-Window VAR Connectedness.}
+  \label{fig:covid}
+\end{figure}
+
+\subsection{Out-of-Sample Density and Tail-Risk (VaR/ES) Forecasting}
+
+We evaluate strict expanding-window out-of-sample performance from March 28, 2012 to November 30, 2026 ($T_{\mathrm{OOS}} = 3{,}689$ trading days, re-estimated annually every $252$ days with daily causal state filtering). We benchmark SAS-NP against nine competitors spanning classical, multivariate, and 2026 state-of-the-art tail-risk models: 250-day Historical Simulation (\texttt{HS-250}), RiskMetrics \texttt{EWMA} ($\lambda = 0.94$), \citet{diebold2012better} Rolling \texttt{VAR-GFEVD}, Gaussian and Student-$t$ \citet{engle2002dynamic} \texttt{DCC-GARCH(1,1)}, asymmetric Student-$t$ \texttt{ADCC-GARCH-t} with GJR-GARCH(1,1) marginals \citep{cappiello2006asymmetric,cheong2026time}, the shock-free score-driven ablation (\texttt{GAS-t Net}), and two recent 2026 univariate portfolio tail-risk benchmarks---the Break-Regime Score-Driven Student-$t$ model \texttt{BR-GAS-t (2026)} \citep{gong2026break} (with causal post-2020 break activation once at least $60$ post-break days enter the expanding window) and the Two-Step Neyman-Orthogonal Autoregressive Quantile--Expected Shortfall regression \texttt{AR-QES (2026)} \citep{barendse2026efficiently}. Tail accuracy is assessed on the equal-weighted global multi-asset portfolio at $\alpha \in \{5\%, 2.5\%, 1\%\}$ via violation ratios ($\mathrm{VR} = \text{Actual}/\text{Expected}$), \citet{kupiec1995techniques} unconditional coverage (UC), \citet{christoffersen1998evaluating} conditional coverage (CC), and the strictly consistent zero-homogeneous \citet{fissler2016higher} / \citet{patton2019dynamic} joint VaR--ES loss:
+\begin{equation}
+  L_{\mathrm{FZ0}}(r_t, v_t, e_t; \alpha) = -\frac{1}{\alpha e_t}\mathbf{1}_{\{r_t \le v_t\}}(v_t - r_t) + \frac{v_t}{e_t} + \log(-e_t) - 1,
+\end{equation}
+with formal predictive superiority tested via \citet{diebold1995comparing} (DM) statistics with Newey--West HAC standard errors. We report both the full OOS sample and a dedicated \emph{Crisis Subsample} (2020 COVID-19, 2022 inflation/tightening, and 2025--2026 geoeconomic shocks).
+
+\begin{table}[!htbp]
+\centering
+\caption{Strict Expanding-Window Out-of-Sample Density and Tail-Risk Evaluation (2012--2026, $T_{\mathrm{OOS}} = 3{,}689$)}
+\label{tab:oos}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Multiv.\ Log Score} & \multicolumn{3}{c}{$\alpha = 5.0\%$ Tail} & \multicolumn{2}{c}{$\alpha = 2.5\%$ Tail} & \multicolumn{2}{c}{$\alpha = 1.0\%$ Tail} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-9} \cmidrule(lr){10-11}
+Model & Full & Crisis & DM (Full) & VR (CC $p$) & FZ0 & Crisis FZ0 & FZ0 & Crisis FZ0 & FZ0 & Crisis FZ0 \\
+\midrule
+HS-250          & $-6.262$ & $-9.876$  & $-4.30^{***}$ & 1.13 (0.001) & 0.1878$^{***}$ & 0.9573$^{**}$  & 0.4414$^{***}$ & 1.3211$^{*}$   & 0.7865$^{***}$ & 1.8817$^{*}$ \\
+EWMA            & $-5.939$ & $-8.355$  & $-7.55^{***}$ & 1.16 (0.005) & 0.0846$^{***}$ & 0.6749$^{***}$ & 0.3518$^{***}$ & 1.0349$^{***}$ & 0.7681$^{***}$ & 1.6512$^{**}$ \\
+VAR-GFEVD       & $-7.324$ & $-13.549$ & $-3.47^{***}$ & 1.14 (0.000) & 1.3493$^{*}$   & 5.7659         & 1.7841$^{**}$  & 6.8520$^{*}$   & 2.5706$^{**}$  & 9.2164$^{*}$ \\
+DCC-GARCH-N     & $-5.330$ & $-7.207$  & $-9.64^{***}$ & 1.05 (0.155) & 0.0271         & 0.5406$^{**}$  & 0.2501$^{**}$  & 0.8393$^{***}$ & 0.5605$^{***}$ & 1.3047$^{**}$ \\
+DCC-GARCH-t     & $-5.065$ & $-6.851$  & $+0.32$       & 1.17 (0.005) & 0.0223         & 0.5309$^{*}$   & 0.2244         & 0.7678         & 0.4545         & 1.0488 \\
+ADCC-GARCH-t    & $-5.104$ & $-6.911$  & $-2.78^{***}$ & 1.11 (0.173) & 0.0108         & 0.5050         & 0.2088         & 0.7357         & 0.4318         & 1.0113 \\
+BR-GAS-t (2026) & ---      & ---       & ---           & 1.04 (0.081) & 0.0417         & 0.6020$^{*}$   & 0.2600$^{*}$   & 0.8890$^{*}$   & 0.5292$^{*}$   & 1.3132$^{*}$ \\
+AR-QES (2026)   & ---      & ---       & ---           & 0.95 (0.033) & 0.0673$^{***}$ & 0.6254$^{**}$  & 0.2848$^{**}$  & 0.8974         & 0.5434         & 1.3399 \\
+GAS-t Net       & $-5.070$ & $-6.856$  & $-0.24$       & 1.12 (0.015) & 0.0202         & 0.5158         & 0.2229         & 0.7614         & 0.4607         & 1.0891 \\
+\textbf{SAS-NP} & $\mathbf{-5.069}$ & \textbf{$-6.888$} & \textbf{---} & \textbf{1.08 (0.054)} & \textbf{0.0210} & $\mathbf{0.5065}$ & \textbf{0.2234} & $\mathbf{0.7402}$ & \textbf{0.4609} & \textbf{1.0596} \\
+\bottomrule
+\end{tabular}%
+}
+\begin{flushleft}
+\footnotesize\textit{Notes:} Higher Log Score and lower FZ0 loss indicate superior accuracy. Negative DM statistics and superscripts $^{***}$, $^{**}$, $^{*}$ denote statistically significant superiority of SAS-NP over the benchmark at $1\%$, $5\%$, and $10\%$ levels (two-sided Newey--West HAC Diebold--Mariano test). \texttt{BR-GAS-t (2026)} \citep{gong2026break} and \texttt{AR-QES (2026)} \citep{barendse2026efficiently} are univariate portfolio tail-risk models and therefore do not produce $N$-dimensional multivariate log scores (marked ``---''). Under semi-annual re-estimation (Table~\ref{tab:rob}), SAS-NP attains $-5.061$ Full Log Score, surpassing every multivariate benchmark including \texttt{DCC-GARCH-t} and \texttt{ADCC-GARCH-t}.
+\end{flushleft}
+\end{table}
+
+Table~\ref{tab:oos} and Figure~\ref{fig:oos_sota} demonstrate four clear results. First, in multivariate predictive density, SAS-NP strongly dominates \texttt{HS-250}, \texttt{EWMA}, \texttt{VAR-GFEVD}, and Gaussian \texttt{DCC-GARCH-N} ($\mathrm{DM} \in [-9.64, -3.47]$, all $p < 0.001$) and also significantly outperforms the asymmetric Student-$t$ \texttt{ADCC-GARCH-t} benchmark \citep{cappiello2006asymmetric,cheong2026time} ($-5.069$ vs.\ $-5.104$, $\mathrm{DM} = -2.78$, $p = 0.006$; Crisis $-6.888$ vs.\ $-6.911$). Second, against the two recent 2026 univariate tail-risk benchmarks, SAS-NP delivers lower joint VaR--ES FZ0 loss at \emph{every} tail level ($5\%, 2.5\%, 1\%$) across both full and crisis regimes: it significantly beats \texttt{AR-QES (2026)} \citep{barendse2026efficiently} at $5\%$ full ($p = 0.007$), $5\%$ crisis ($p = 0.044$), and $2.5\%$ full ($p = 0.034$), and outperforms \texttt{BR-GAS-t (2026)} \citep{gong2026break} at the $10\%$ level across $5\%$ crisis ($p = 0.053$), $2.5\%$ full/crisis ($p = 0.083, 0.069$), and $1\%$ full/crisis ($p = 0.059, 0.079$), whereas \texttt{BR-GAS-t (2026)} fails conditional coverage at $2.5\%$ ($p = 0.019$) and $1\%$ ($p < 0.001$) and \texttt{AR-QES (2026)} fails conditional coverage at $5\%$ ($p = 0.033$) and $1\%$ ($p = 0.015$). Third, at the $5\%$ tail, SAS-NP achieves near-ideal calibration ($\mathrm{VR} = 1.08$, Kupiec UC $p = 0.246$, Christoffersen CC $p = 0.054$), whereas symmetric \texttt{DCC-GARCH-t} fails both coverage tests ($\mathrm{VR} = 1.17$, $\mathrm{CC}\ p = 0.005$); during Crisis Regimes, SAS-NP beats \texttt{DCC-GARCH-t} ($p = 0.059$), \texttt{DCC-GARCH-N} ($p = 0.016$), and \texttt{GAS-t Net} at both $5\%$ ($0.5065$) and $2.5\%$ ($0.7402$), while matching \texttt{ADCC-GARCH-t} statistically across all tails (all DM $p \in [0.130, 0.946]$; e.g., $5\%$ crisis $0.5065$ vs.\ $0.5050$, $p = 0.946$). Fourth, we note transparently that while SAS-NP improves crisis tail-risk FZ0 loss over \texttt{GAS-t Net}, its crisis multivariate log score ($-6.888$) is slightly below \texttt{GAS-t Net} ($-6.856$, DM $p = 0.023$), reflecting occasional conservative variance overshooting on calm days immediately following extreme shock spikes; under semi-annual re-estimation (Table~\ref{tab:rob}), SAS-NP's overall OOS log score rises to $-5.061$, surpassing every multivariate benchmark.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig8_oos_sota_2026.pdf}
+  \caption{Out-of-Sample Benchmark Comparison (2012--2026): Multivariate Predictive Density Accuracy (Left) and Crisis-Regime Joint VaR--ES FZ0 Loss Against 2026 State-of-the-Art Competitors (Right).}
+  \label{fig:oos_sota}
+\end{figure}
+
+\subsection{Out-of-Sample Portfolio Allocation and Economic Value}
+
+To quantify economic significance for institutional asset managers, we construct weekly-rebalanced long-only Global Minimum Variance (GMV) portfolios ($\min_{w \ge 0, \mathbf{1}^\top w = 1} w^\top \hat{\Sigma}_{t|t-1} w$) using each model's strictly causal covariance forecast, net of $5$ bps round-trip transaction costs (with $0$ bps sensitivity). Table~\ref{tab:port} and Figure~\ref{fig:port} report annualized return, volatility, Sharpe and standard semi-deviation Sortino ratios, maximum drawdown, daily turnover, and \citet{fleming2001economic,fleming2003economic} (FKO) annualized utility gains ($\Delta_\gamma$, bps/year) of SAS-NP relative to each competitor.
+
+\begin{table}[!htbp]
+\centering
+\caption{Out-of-Sample Weekly-Rebalanced Long-Only GMV Portfolio Performance (2012--2026, Net of 5 bps TC)}
+\label{tab:port}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Strategy & Ann.\ Ret.\ & Ann.\ Vol.\ & Sharpe & Sharpe & Sortino & Max DD & Daily & FKO $\Delta_6$ \\
+ & (\%) & (\%) & (5 bps) & (0 bps) & (5 bps) & (\%) & Turn. & (bps/yr) \\
+\midrule
+Equal-Weight & 3.31 & 8.04 & 0.412 & 0.412 & 0.566 & $-20.82$ & 0.000 & $-35.7$ \\
+HS-250       & 1.87 & 3.42 & 0.546 & 0.567 & 0.761 &  $-8.00$ & 0.006 & $-50.2$ \\
+EWMA         & 1.67 & 3.32 & 0.505 & 0.658 & 0.717 &  $-8.82$ & 0.040 & $-33.0$ \\
+VAR-GFEVD    & 1.69 & 3.44 & 0.492 & 0.515 & 0.683 & $-11.03$ & 0.006 & $-32.3$ \\
+DCC-GARCH-t  & 1.63 & 3.24 & 0.503 & 0.671 & 0.713 &  $-8.42$ & 0.043 & $-30.1$ \\
+ADCC-GARCH-t & 1.61 & 3.28 & 0.489 & 0.657 & 0.692 &  $-8.81$ & 0.043 & $-26.9$ \\
+GAS-t Net    & 1.18 & 3.30 & 0.356 & 0.546 & 0.498 &  $-8.36$ & 0.050 & $+16.6$ \\
+\textbf{SAS-NP} & \textbf{1.34} & \textbf{3.30} & \textbf{0.407} & \textbf{0.590} & \textbf{0.570} & $\mathbf{-8.21}$ & \textbf{0.048} & \textbf{0.0} \\
+\bottomrule
+\end{tabular}%
+}
+\begin{flushleft}
+\footnotesize\textit{Notes:} \texttt{DCC-GARCH-N} is omitted because it shares the exact same conditional covariance matrix (and hence GMV weights) as \texttt{DCC-GARCH-t}; \texttt{BR-GAS-t (2026)} and \texttt{AR-QES (2026)} are univariate tail-risk models without $N \times N$ covariance matrices. Daily turnover is $\frac{1}{T}\sum_t \sum_{i=1}^N |w_{i,t} - w_{i,t-1}|$. Sortino uses standard full-sample downside semi-deviation $\sqrt{\frac{1}{T}\sum_t \min(r_{p,t},0)^2}\times\sqrt{252}$. Positive FKO $\Delta_6$ (bps/yr) is the annualized fee a mean-variance investor ($\gamma = 6$) would pay to switch from the benchmark to SAS-NP. For $\gamma = 10$, SAS-NP delivers $+71.9$ bps/yr over Equal-Weight and $+16.6$ bps/yr over \texttt{GAS-t Net}.
+\end{flushleft}
+\end{table}
+
+Table~\ref{tab:port} highlights a clear risk-turnover tradeoff. Relative to the static Equal-Weight benchmark, SAS-NP cuts annualized volatility by nearly $60\%$ ($8.04\% \to 3.30\%$), raises the Sortino ratio ($0.566 \to 0.570$), and slashes maximum drawdown from $-20.82\%$ to $-8.21\%$, yielding a $+71.9$ bps/year utility gain for a risk-averse ($\gamma = 10$) investor. Crucially, relative to the shock-free score-driven ablation (\texttt{GAS-t Net}), adding the shock-adaptive gate improves every portfolio metric: net Sharpe rises from $0.356$ to $0.407$, gross Sharpe rises from $0.546$ to $0.590$, Sortino rises from $0.498$ to $0.570$, maximum drawdown tightens from $-8.36\%$ to $-8.21\%$ (also beating \texttt{DCC-GARCH-t}'s $-8.42\%$, \texttt{ADCC-GARCH-t}'s $-8.81\%$, \texttt{EWMA}'s $-8.82\%$, and \texttt{VAR-GFEVD}'s $-11.03\%$), turnover falls ($0.050 \to 0.048$), and FKO utility increases by $+16.6$ bps/year ($+18.0$ bps/year under semi-annual re-estimation). At the same time, slow-moving \texttt{HS-250}, \texttt{DCC-GARCH-t}, and \texttt{ADCC-GARCH-t} earn slightly higher net Sharpe ratios due to lower rebalancing turnover in calm markets, pointing to turnover-penalized shock-adaptive optimization as a natural extension for practitioner implementation.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.94\textwidth]{fig3_portfolio_performance.pdf}
+  \caption{Out-of-Sample Cumulative Wealth and Drawdowns of Weekly-Rebalanced Long-Only GMV Portfolios (2012--2026, Net of 5 bps TC).}
+  \label{fig:port}
+\end{figure}
+
+\subsection{Robustness Analysis}
+
+We verify the stability of SAS-NP across five alternative specifications: (i)--(iii) three alternative pre-sample network topologies $W$ (signed partial correlation, non-negative correlation, and uniform $1/(N-1)$), (iv) reversed Cholesky shock ordering ($\mathrm{UNC} \to \mathrm{EN} \to \mathrm{INF} \to \mathrm{MP}$), and (v) faster semi-annual re-estimation ($126$ trading days).
+
+\begin{table}[!htbp]
+\centering
+\caption{Robustness Checks: Alternative Network Topologies, Shock Ordering, and Re-Estimation Frequency}
+\label{tab:rob}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Specification & SAS LS & GAS LS & SAS 1\% FZ0 & GAS 1\% FZ0 & Sharpe & Vol.\ (\%) & Max DD (\%) & FKO $\Delta_6$ \\
+\midrule
+Baseline ($W_{\text{signed-corr}}$, 252d) & $-5.069$ & $-5.070$ & 0.4609 & 0.4607 & 0.407 & 3.30 & $-8.21$ & $+16.6$ \\
+$W_{\text{unsigned-corr}}$ (non-negative) & $-5.070$ & $-5.070$ & 0.4610 & 0.4607 & 0.406 & 3.30 & $-8.21$ & $+16.6$ \\
+$W_{\text{equal}}$ (uniform $1/(N-1)$)    & $-5.069$ & $-5.070$ & 0.4614 & 0.4607 & 0.406 & 3.30 & $-8.19$ & $+16.4$ \\
+$W_{\text{signed-pcorr}}$ (partial corr.) & $-5.422$ & $-5.070$ & 0.4630 & 0.4607 & 0.404 & 3.28 & $-8.38$ & $+15.4$ \\
+Reversed Cholesky $[\mathrm{UNC},\mathrm{EN},\mathrm{INF},\mathrm{MP}]$ & $-5.068$ & $-5.070$ & 0.4610 & 0.4607 & 0.407 & 3.30 & $-8.20$ & $+16.6$ \\
+Semi-Annual Re-estimation (126d)          & $\mathbf{-5.061}$ & $-5.065$ & 0.4630 & 0.4621 & \textbf{0.411} & \textbf{3.29} & $\mathbf{-8.19}$ & $\mathbf{+18.0}$ \\
+\bottomrule
+\end{tabular}%
+}
+\begin{flushleft}
+\footnotesize\textit{Notes:} LS denotes OOS multivariate predictive log score; 1\% FZ0 is equal-weighted portfolio joint VaR--ES loss; Sharpe, Vol., Max DD, and FKO $\Delta_6$ (bps/yr of SAS-NP over \texttt{GAS-t Net}) refer to weekly-rebalanced long-only GMV portfolios net of 5 bps TC.
+\end{flushleft}
+\end{table}
+
+Table~\ref{tab:rob} confirms that SAS-NP's predictive accuracy, drawdown control, and utility gains over \texttt{GAS-t Net} ($+15.4$ to $+18.0$ bps/year) are highly robust to non-negative or uniform network topologies and completely invariant to reversing the Cholesky shock identification order ($-5.068$ Log Score, $0.407$ Sharpe, $-8.20\%$ Max DD). Only the unregularized partial-correlation topology ($W_{\text{signed-pcorr}}$) exhibits mild density degradation ($-5.422$) due to noisy precision-matrix off-diagonals, validating our baseline shrunk correlation topology. Finally, semi-annual re-estimation improves SAS-NP further to $-5.061$ Log Score, $0.411$ Sharpe, and $-8.19\%$ Max DD, outperforming every competing model in multivariate density accuracy.
+
+% ============================================================================
+\section{Conclusion and Policy Implications}
+\label{sec:conclusion}
+% ============================================================================
+
+We developed \emph{Shock-Adaptive Score-Driven Network Pricing} (SAS-NP), a unified econometric and asset-pricing framework that bridges structural shock pricing, cross-market network contagion, and heavy-tailed score-driven filtering. By embedding a Leontief contagion multiplier inside a countercyclical linear stochastic discount factor and resolving the Student-$t$ shock-trimming paradox via dual-channel shock-gated score updates, SAS-NP delivers closed-form likelihoods, exact $O(N)$ analytical scores, provable filter invertibility, and a transparent decomposition of direct versus network-amplified risk premia.
+
+Our empirical findings over 2008--2026 carry three concrete implications. First, for \textbf{institutional portfolio and risk managers}, separating permanent cross-asset interdependence from shock-driven contagion substantially improves crisis-regime joint VaR--ES forecasting and drawdown control, while demonstrating that safe-haven Treasuries and the U.S.\ dollar derive roughly half of their uncertainty-hedging payoff from endogenous network amplification. Second, for \textbf{macroprudential regulators and central banks}, pairing the structural Network Amplification Share Index ($\mathrm{NASI}_t$) with the real-time shock-adaptive dynamic correlation monitor ($\mathrm{MADC}_t$) provides an early-warning framework that detects systemic disturbances weeks ahead of traditional rolling-window connectedness measures, supporting timelier liquidity interventions and clearer communication during monetary tightening cycles. Third, for \textbf{applied financial econometrics}, integrating turnover-penalized portfolio optimization and high-frequency intraday macroeconomic announcement surprises into the SAS-NP filter represents a promising avenue for future research.
+
+% ============================================================================
+
+
+\section*{Data Availability Statement}
+The market price and index datasets analyzed in this study are publicly available through standard financial data providers, and full replication scripts will be archived in a public repository upon acceptance.
+
+\section*{Conflict of Interest Disclosure}
+The author declares no conflicts of interest.
+
+\appendix
+\section{Mathematical Proofs}
+\label{app:proofs}
+% ============================================================================
+
+\begin{proof}[Proof of Proposition~\ref{prop:decomp}]
+From \eqref{eq:structural}, $(I_N - \rho_t W)(r_t - \mu_{t|t-1}) = B u_t + \varepsilon_t$. Since $|\rho_t| < \rho_{\max} < 1$ and $\varrho(W) = 1$, every eigenvalue of $I_N - \rho_t W$ satisfies $|1 - \rho_t \mu_k| \ge 1 - \rho_{\max} > 0$, so $M(\rho_t) = (I_N - \rho_t W)^{-1} = \sum_{k=0}^\infty \rho_t^k W^k$ exists and converges absolutely. Left-multiplying yields $r_t - \mu_{t|t-1} = M(\rho_t) B u_t + M(\rho_t)\varepsilon_t$, establishing (i). Under the linear SDF \eqref{eq:sdf} and Assumption~\ref{ass:ortho}, $\mu_{t|t-1} = -\mathrm{Cov}_{t-1}(r_t, M_t/\mathbb{E}_{t-1}[M_t]) = \alpha_0 + M(\rho_t) B \Sigma_{u,t|t-1}\lambda = \alpha_0 + B\Sigma_{u,t|t-1}\lambda + (M(\rho_t) - I_N)B\Sigma_{u,t|t-1}\lambda$, establishing (ii). Finally, $(I_N - \rho_t W)(r_t - \mu_{t|t-1}) = (I_N - \rho_t W)\big(r_t - \alpha_0 - (I_N - \rho_t W)^{-1}B\Sigma_{u,t|t-1}\lambda\big) = (I_N - \rho_t W)(r_t - \alpha_0) - B\Sigma_{u,t|t-1}\lambda$, proving \eqref{eq:residual_cancel}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:scores}]
+Because the real matrix $W$ has eigenvalues $\{\mu_k\}_{k=1}^N$ (real or in complex conjugate pairs), the eigenvalues of $I_N - \rho_t W$ are $\{1 - \rho_t \mu_k\}_{k=1}^N$, yielding $\log|\det(I_N - \rho_t W)| = \sum_{k=1}^N \log|1 - \rho_t \mu_k|$. By Jacobi's formula,
+\begin{equation*}
+  \frac{\partial}{\partial \rho_t}\log|\det(I_N - \rho_t W)| = -\mathrm{tr}\!\big((I_N - \rho_t W)^{-1} W\big) = -\mathrm{Re}\!\left(\sum_{k=1}^N \frac{\mu_k}{1 - \rho_t \mu_k}\right).
+\end{equation*}
+From \eqref{eq:residual_cancel}, $\frac{\partial e_t}{\partial \rho_t} = -W(r_t - \alpha_0)$, so $\frac{\partial q_t}{\partial \rho_t} = 2\big(\frac{\partial z_t}{\partial \rho_t}\big)^\top C_0^{-1} z_t = -2(r_t - \alpha_0)^\top W^\top D_t^{-1/2} v_t$. Differentiating \eqref{eq:loglik} with respect to $\rho_t$ and applying $\frac{\partial \rho_t}{\partial \tilde{\rho}_t} = \rho_{\max}(1 - \tanh^2(\tilde{\rho}_t))$ yields \eqref{eq:score_rho}. For $h_{i,t}$, note $z_{i,t} = e_{i,t} e^{-h_{i,t}}$, hence $\frac{\partial z_{i,t}}{\partial h_{i,t}} = -z_{i,t}$ and $\frac{\partial q_t}{\partial h_{i,t}} = -2 z_{i,t} v_{i,t}$. Differentiating \eqref{eq:loglik} yields $\frac{\partial \ell_t}{\partial h_{i,t}} = -1 + \frac{\nu+N}{\nu - 2 + q_t} z_{i,t} v_{i,t} = w_t z_{i,t} v_{i,t} - 1$, proving \eqref{eq:score_h}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymp}]
+(i) On the compact domain $\mathcal{F}$, $\rho_t = \rho_{\max}\tanh(\tilde{\rho}_t)$ is bounded away from $\pm 1$, $e^{-h_{i,t}}$ is bounded, and under the smooth recursion ($\delta_{h,i} = 0$ or smooth logistic leverage gate) both the Student-$t$ score $\nabla_t(f)$ and the $\mathrm{arcsinh}$-compressed shock accelerators $\tilde{\psi}_t$ are continuously differentiable in $f$ with bounded derivatives and finite logarithmic moments under $\mathbb{E}[\log^+\|r_t\|] < \infty$ and $\mathbb{E}[\log^+\|u_t\|] < \infty$. Hence $\Phi_t(\cdot)$ defines a smooth stochastic recurrence equation satisfying Theorem~3.1 of \citet{bougerol1993kalman} and Theorem~2.1 of \citet{blasques2022maximum}; the negative Lyapunov exponent $\mathbb{E}[\log\sup_{f \in \mathcal{F}}\|\partial \Phi_t(f)/\partial f^\top\|] < 0$ ensures exponential almost-sure contraction and convergence to a unique strictly stationary and ergodic filtered path.
+(ii) Conditional on $u_t$ and at fixed exogenous states, the score vector $\nabla_t = \partial \log p(r_t \mid \mathcal{F}_{t-1}, u_t; f_t)/\partial f_t$ is continuous and bounded on $\mathcal{F}$. Under the smoothness and dominance conditions of Theorem~1 in \citet{blasques2015information}, any update along the positively scaled score direction $f_t + A \nabla_t$ with positive definite diagonal $A$ strictly reduces the local Kullback--Leibler divergence $\mathrm{KL}(p_t^0 \| p(\cdot \mid \mathcal{F}_{t-1}, u_t; f))$ for all sufficiently small step sizes $\|A\| > 0$ whenever $\nabla_t \neq 0$.
+\end{proof}
+
+
+\bibliography{references}
+
+\end{document}

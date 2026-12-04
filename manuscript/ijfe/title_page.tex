@@ -1,0 +1,48 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathptmx}
+\usepackage{setspace}
+\usepackage{hyperref}
+\onehalfspacing
+
+\begin{document}
+\thispagestyle{empty}
+
+\begin{center}
+{\Large\bfseries Pricing the Unexpected: Shock-Adaptive Score-Driven Network Pricing across Global Financial Markets}\\[14pt]
+{\large\textbf{Short Running Title:} Shock-Adaptive Score-Driven Network Pricing}\\[24pt]
+{\large\textbf{Quang-Vinh Dang}}\\[6pt]
+British University Vietnam, Hung Yen, Vietnam\\
+Email: \texttt{vinh.dq4@buv.edu.vn}\\[6pt]
+\textit{(Corresponding Author)}
+\end{center}
+
+\vspace{18pt}
+\hrule
+\vspace{12pt}
+
+\noindent\textbf{Abstract}\\[4pt]
+Standard financial connectedness models measure reduced-form variance shares without linking cross-market contagion to equilibrium risk premia, whereas conditional asset-pricing models price aggregate factors while abstracting from endogenous shock amplification across interconnected markets. Furthermore, conventional heavy-tailed score-driven filters downweight extreme observations as noise, inadvertently muting genuine structural economic shocks. We bridge these three gaps by introducing Shock-Adaptive Score-Driven Network Pricing (SAS-NP), a unified econometric and no-arbitrage asset-pricing framework. SAS-NP embeds a Leontief cross-market contagion multiplier $M(\rho_t) = (I_N - \rho_t W)^{-1}$ inside a countercyclical linear conditional stochastic discount factor, yielding an exact additive decomposition of expected excess returns into direct and network-amplified structural shock risk premia. We derive closed-form multivariate Student-$t$ analytical scores in $O(N)$ operations, separate permanent interdependence from crisis contagion, and introduce a dual-channel shock-gated score recursion that accelerates contagion and volatility upon unexpected economic disturbances while preserving outlier robustness. Applied to eight global asset classes and four strictly causal economic shock series over 2008--2026 ($4{,}689$ trading days), SAS-NP overwhelmingly rejects shock-free and static alternatives ($\mathrm{LR} = 220.96$, $p < 0.001$). Network amplification surges from $2.64\%$ of system variance in calm expansions to $18.98\%$--$29.59\%$ during major crises, while our real-time dynamic correlation filter flags the 2020 COVID-19 shock roughly one month ahead of rolling VAR connectedness. In strict expanding-window out-of-sample tests over 2012--2026 against nine competitors---including 2026 ADCC-GARCH-$t$, break-regime GAS, and Neyman-orthogonal quantile--Expected Shortfall models---SAS-NP delivers superior multivariate density accuracy, crisis tail-risk protection, and drawdown control.
+
+\vspace{10pt}
+\noindent\textbf{Keywords:} Economic shocks; Cross-market contagion; Score-driven models; Stochastic discount factor; Expected Shortfall; Portfolio allocation.
+
+\vspace{6pt}
+\noindent\textbf{JEL Classification:} G12, G15, C32, C58, E44, F36.
+
+\vspace{12pt}
+\hrule
+\vspace{12pt}
+
+\noindent\textbf{Funding Statement:} This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\vspace{6pt}
+\noindent\textbf{Conflict of Interest Disclosure:} The author declares no financial or non-financial competing interests.
+
+\vspace{6pt}
+\noindent\textbf{Data Availability Statement:} The daily market price and index datasets analyzed in this study are publicly available through standard financial data providers. All replication code, processed scripts, and tables are openly archived at \url{https://github.com/vinhqdang/Pricing-the-Unexpected-Financial-Markets-under-Economic-Shocks}.
+
+\vspace{6pt}
+\noindent\textbf{Ethics Approval Statement:} Not applicable. This study uses exclusively publicly available aggregate financial market data and involves no human or animal subjects.
+
+\end{document}
