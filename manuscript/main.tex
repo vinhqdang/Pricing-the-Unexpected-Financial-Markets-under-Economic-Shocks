@@ -31,7 +31,9 @@
 \title{\textbf{Pricing the Unexpected: Shock-Adaptive Score-Driven Network Pricing across Global Financial Markets}}
 
 \author{
-  Quang-Vinh Dang\thanks{British University Vietnam, Hung Yen, Vietnam. Correspondence: \texttt{vinh.dq4@buv.edu.vn}. Prepared for the \textit{Journal of Applied Economics} Article Collection ``Pricing the Unexpected: Financial Markets under Economic Shocks'' (Section: Finance and Banking Economics). Replication data and code are publicly available.}
+  \textbf{Quang-Vinh Dang}\\[4pt]
+  \normalsize British University Vietnam, Hung Yen, Vietnam\\
+  \normalsize \texttt{vinh.dq4@buv.edu.vn}\thanks{Prepared for the \textit{Journal of Applied Economics} Article Collection ``Pricing the Unexpected: Financial Markets under Economic Shocks'' (Section: Finance and Banking Economics). Replication data and code are publicly available.}
 }
 
 \date{\today}
@@ -90,6 +92,15 @@ Observation-driven Generalized Autoregressive Score (GAS) models \citep{creal201
 \section{Methodology: Shock-Adaptive Score-Driven Network Pricing}
 \label{sec:method}
 % ============================================================================
+
+Figure~\ref{fig:arch} summarizes the unified two-pillar architecture of SAS-NP, linking disjoint structural economic shock identification to network-amplified SDF pricing (Pillar~1) and strictly causal out-of-sample risk and portfolio forecasting (Pillar~2).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../results/figures/fig0_sas_np_architecture.pdf}
+  \caption{Unified Two-Pillar Architecture of Shock-Adaptive Score-Driven Network Pricing (SAS-NP).}
+  \label{fig:arch}
+\end{figure}
 
 \subsection{Pillar 1: Network-Amplified SDF and Structural Return Model}
 
@@ -301,7 +312,14 @@ Ticker & Market / Shock & Mean & Std.\ Dev. & Skewness & Kurtosis & Min & Max \\
 \end{flushleft}
 \end{table}
 
-Table~\ref{tab:desc} highlights two critical stylized facts. First, every asset class exhibits severe leptokurtosis, ranging from $6.18$ for sovereign bonds to $60.43$ for investment-grade credit and $43.99$ for high-yield credit, strongly motivating our heavy-tailed multivariate Student-$t$ specification. Second, the causal economic shocks are near-zero-mean, near-unit-variance, and strongly fat-tailed (kurtosis $8.94$--$25.14$), capturing extreme policy and geoeconomic surprises such as the $-14.09\sigma$ energy collapse in April 2020 and $+11.02\sigma$ uncertainty spikes.
+Table~\ref{tab:desc} highlights two critical stylized facts, illustrated visually in Figure~\ref{fig:shocks_net}. First, every asset class exhibits severe leptokurtosis, ranging from $6.18$ for sovereign bonds to $60.43$ for investment-grade credit and $43.99$ for high-yield credit, strongly motivating our heavy-tailed multivariate Student-$t$ specification. Second, the causal economic shocks are near-zero-mean, near-unit-variance, and strongly fat-tailed (kurtosis $8.94$--$25.14$), capturing extreme policy and geoeconomic surprises such as the $-14.09\sigma$ energy collapse in April 2020 and $+11.02\sigma$ uncertainty spikes, while the pre-sample signed network matrix $W$ cleanly distinguishes positive risk-on co-movement (\texttt{SPY}--\texttt{EFA}--\texttt{EEM}--\texttt{HYG}) from negative flight-to-safety linkages (\texttt{TLT} and \texttt{UUP} versus equities).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../results/figures/fig5_shocks_and_network.pdf}
+  \caption{Strictly Causal Expanding-Window Structural Economic Shocks (2008--2026, Left) and Pre-Sample Signed Network Exposure Matrix $W$ (Right).}
+  \label{fig:shocks_net}
+\end{figure}
 
 % ============================================================================
 \section{Monte Carlo Finite-Sample Validation}
@@ -341,7 +359,14 @@ $\bar{\gamma}_h$ (Vol.\ Gate)& 0.030 & 0.029 & $-0.001$ & 0.012 & 0.033 & $+0.00
 \end{flushleft}
 \end{table}
 
-Table~\ref{tab:mc} confirms strong finite-sample performance. Every dynamic and shock-gate parameter exhibits small bias and RMSE that contracts sharply as $T$ increases from $1{,}000$ to $2{,}500$ (e.g., $\gamma_\rho^-$ RMSE falls from $0.026$ to $0.012$; $\phi_\rho$ RMSE falls from $0.018$ to $0.007$; $\hat{B}$ RMSE falls from $0.0226$ to $0.0163$). Moreover, the filtered contagion trajectory tracks the true unobserved path with $0.9800$ correlation at $T=1{,}000$ and $0.9940$ at $T=2{,}500$, while extreme opposite initializations ($\tilde{\rho}_1 = \pm 3.0$) contract to machine precision ($1.11 \times 10^{-16}$), empirically confirming Theorem~\ref{thm:asymp}(i).
+Table~\ref{tab:mc} and Figure~\ref{fig:mc} confirm strong finite-sample performance. Every dynamic and shock-gate parameter exhibits small bias and RMSE that contracts sharply as $T$ increases from $1{,}000$ to $2{,}500$ (e.g., $\gamma_\rho^-$ RMSE falls from $0.026$ to $0.012$; $\phi_\rho$ RMSE falls from $0.018$ to $0.007$; $\hat{B}$ RMSE falls from $0.0226$ to $0.0163$). Moreover, the filtered contagion trajectory tracks the true unobserved path with $0.9800$ correlation at $T=1{,}000$ and $0.9940$ at $T=2{,}500$, while extreme opposite initializations ($\tilde{\rho}_1 = \pm 3.0$) contract exponentially to machine precision ($1.11 \times 10^{-16}$), empirically confirming Theorem~\ref{thm:asymp}(i).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../results/figures/fig6_mc_validation.pdf}
+  \caption{Monte Carlo Finite-Sample RMSE Decay ($T = 1{,}000$ vs.\ $2{,}500$) and Exponential Filter Invertibility Contraction Across Extreme Initializations ($\tilde{\rho}_1 = \pm 3.0$).}
+  \label{fig:mc}
+\end{figure}
 
 % ============================================================================
 \section{Empirical Results}
@@ -424,7 +449,7 @@ Two striking economic patterns emerge. First, cross-market contagion magnifies d
   \label{fig:decomp}
 \end{figure}
 
-Table~\ref{tab:episodes} and Figure~\ref{fig:contagion} examine how structural contagion intensity $\rho_t$ and $\mathrm{NASI}_t$ evolve across major macroeconomic regimes from 2008 to 2026. Because SAS-NP separates permanent interdependence $C_0$ from crisis contagion $\rho_t W$, $\rho_t$ remains close to zero during the 2017--2019 calm expansion ($\bar{\rho}_t = 0.028$, $\mathrm{NASI} = 2.64\%$). During broad systemic crises, however, endogenous amplification surges by a factor of $7\times$ to $11\times$: $\mathrm{NASI}_t$ averages $18.98\%$ in the GFC, $20.36\%$ in the Eurozone debt crisis, $22.08\%$ during the 2022--2023 inflation and monetary tightening cycle, and $29.59\%$ during the 2020 COVID-19 crisis (peak $\rho_t = 0.384$). Interestingly, the 2025--2026 geoeconomic and trade-policy period exhibits elevated standalone asset volatility ($10.19\%$ vs.\ $7.65\%$ in 2017--2019) and high bilateral dynamic correlation spikes in Figure~\ref{fig:contagion}(b), yet low excess Leontief contagion ($\bar{\rho}_t = 0.024$, $\mathrm{NASI} = 2.07\%$)---indicating that 2025--2026 disturbances remained largely absorbed through direct fundamental repricing and bilateral repricing rather than cascading into a GFC- or COVID-style systemic credit-equity spiral.
+Table~\ref{tab:episodes}, Figure~\ref{fig:regime_nasi}, and Figure~\ref{fig:contagion} examine how structural contagion intensity $\rho_t$ and $\mathrm{NASI}_t$ evolve across major macroeconomic regimes from 2008 to 2026. Because SAS-NP separates permanent interdependence $C_0$ from crisis contagion $\rho_t W$, $\rho_t$ remains close to zero during the 2017--2019 calm expansion ($\bar{\rho}_t = 0.028$, $\mathrm{NASI} = 2.64\%$). During broad systemic crises, however, endogenous amplification surges by a factor of $7\times$ to $11\times$: $\mathrm{NASI}_t$ averages $18.98\%$ in the GFC, $20.36\%$ in the Eurozone debt crisis, $22.08\%$ during the 2022--2023 inflation and monetary tightening cycle, and $29.59\%$ during the 2020 COVID-19 crisis (peak $\rho_t = 0.384$). Interestingly, the 2025--2026 geoeconomic and trade-policy period exhibits elevated standalone asset volatility ($10.19\%$ vs.\ $7.65\%$ in 2017--2019) and high bilateral dynamic correlation spikes in Figure~\ref{fig:contagion}(b), yet low excess Leontief contagion ($\bar{\rho}_t = 0.024$, $\mathrm{NASI} = 2.07\%$)---indicating that 2025--2026 disturbances remained largely absorbed through direct fundamental repricing and bilateral repricing rather than cascading into a GFC- or COVID-style systemic credit-equity spiral.
 
 \begin{table}[H]
 \centering
@@ -450,6 +475,13 @@ Geoeconomic Shocks (2025--2026)      &   479   & 0.024 & 0.159 &  2.07 & 33.82 &
 \footnotesize\textit{Notes:} NASI (\%) is $100 \times \mathrm{NASI}_t$ from \eqref{eq:nasi}. Shock Share (\%) is the proportion of total system variance attributable to direct plus network-amplified structural economic shocks. Ann.\ Vol.\ (\%) is cross-market average annualized idiosyncratic volatility.
 \end{flushleft}
 \end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../results/figures/fig7_regime_nasi.pdf}
+  \caption{Cross-Regime Comparison of Network Amplification Share ($\mathrm{NASI}_t$), Structural Shock Variance Share, Peak Contagion Intensity ($\max\rho_t$), and Idiosyncratic Volatility (2008--2026).}
+  \label{fig:regime_nasi}
+\end{figure}
 
 \begin{figure}[H]
   \centering
@@ -506,7 +538,14 @@ GAS-t Net       & $-5.070$ & $-6.856$  & $-0.24$       & 1.12 (0.015) & 0.0202  
 \end{flushleft}
 \end{table}
 
-Table~\ref{tab:oos} demonstrates four clear results. First, in multivariate predictive density, SAS-NP strongly dominates \texttt{HS-250}, \texttt{EWMA}, \texttt{VAR-GFEVD}, and Gaussian \texttt{DCC-GARCH-N} ($\mathrm{DM} \in [-9.64, -3.47]$, all $p < 0.001$) and also significantly outperforms the asymmetric Student-$t$ \texttt{ADCC-GARCH-t} benchmark \citep{cappiello2006asymmetric,cheong2026time} ($-5.069$ vs.\ $-5.104$, $\mathrm{DM} = -2.78$, $p = 0.006$; Crisis $-6.888$ vs.\ $-6.911$). Second, against the two recent 2026 univariate tail-risk benchmarks, SAS-NP delivers lower joint VaR--ES FZ0 loss at \emph{every} tail level ($5\%, 2.5\%, 1\%$) across both full and crisis regimes: it significantly beats \texttt{AR-QES (2026)} \citep{barendse2026efficiently} at $5\%$ full ($p = 0.007$), $5\%$ crisis ($p = 0.044$), and $2.5\%$ full ($p = 0.034$), and outperforms \texttt{BR-GAS-t (2026)} \citep{gong2026break} at the $10\%$ level across $5\%$ crisis ($p = 0.053$), $2.5\%$ full/crisis ($p = 0.083, 0.069$), and $1\%$ full/crisis ($p = 0.059, 0.079$), whereas \texttt{BR-GAS-t (2026)} fails conditional coverage at $2.5\%$ ($p = 0.019$) and $1\%$ ($p < 0.001$) and \texttt{AR-QES (2026)} fails conditional coverage at $5\%$ ($p = 0.033$) and $1\%$ ($p = 0.015$). Third, at the $5\%$ tail, SAS-NP achieves near-ideal calibration ($\mathrm{VR} = 1.08$, Kupiec UC $p = 0.246$, Christoffersen CC $p = 0.054$), whereas symmetric \texttt{DCC-GARCH-t} fails both coverage tests ($\mathrm{VR} = 1.17$, $\mathrm{CC}\ p = 0.005$); during Crisis Regimes, SAS-NP beats \texttt{DCC-GARCH-t} ($p = 0.059$), \texttt{DCC-GARCH-N} ($p = 0.016$), and \texttt{GAS-t Net} at both $5\%$ ($0.5065$) and $2.5\%$ ($0.7402$), while matching \texttt{ADCC-GARCH-t} statistically across all tails (all DM $p \in [0.130, 0.946]$; e.g., $5\%$ crisis $0.5065$ vs.\ $0.5050$, $p = 0.946$). Fourth, we note transparently that while SAS-NP improves crisis tail-risk FZ0 loss over \texttt{GAS-t Net}, its crisis multivariate log score ($-6.888$) is slightly below \texttt{GAS-t Net} ($-6.856$, DM $p = 0.023$), reflecting occasional conservative variance overshooting on calm days immediately following extreme shock spikes; under semi-annual re-estimation (Table~\ref{tab:rob}), SAS-NP's overall OOS log score rises to $-5.061$, surpassing every multivariate benchmark.
+Table~\ref{tab:oos} and Figure~\ref{fig:oos_sota} demonstrate four clear results. First, in multivariate predictive density, SAS-NP strongly dominates \texttt{HS-250}, \texttt{EWMA}, \texttt{VAR-GFEVD}, and Gaussian \texttt{DCC-GARCH-N} ($\mathrm{DM} \in [-9.64, -3.47]$, all $p < 0.001$) and also significantly outperforms the asymmetric Student-$t$ \texttt{ADCC-GARCH-t} benchmark \citep{cappiello2006asymmetric,cheong2026time} ($-5.069$ vs.\ $-5.104$, $\mathrm{DM} = -2.78$, $p = 0.006$; Crisis $-6.888$ vs.\ $-6.911$). Second, against the two recent 2026 univariate tail-risk benchmarks, SAS-NP delivers lower joint VaR--ES FZ0 loss at \emph{every} tail level ($5\%, 2.5\%, 1\%$) across both full and crisis regimes: it significantly beats \texttt{AR-QES (2026)} \citep{barendse2026efficiently} at $5\%$ full ($p = 0.007$), $5\%$ crisis ($p = 0.044$), and $2.5\%$ full ($p = 0.034$), and outperforms \texttt{BR-GAS-t (2026)} \citep{gong2026break} at the $10\%$ level across $5\%$ crisis ($p = 0.053$), $2.5\%$ full/crisis ($p = 0.083, 0.069$), and $1\%$ full/crisis ($p = 0.059, 0.079$), whereas \texttt{BR-GAS-t (2026)} fails conditional coverage at $2.5\%$ ($p = 0.019$) and $1\%$ ($p < 0.001$) and \texttt{AR-QES (2026)} fails conditional coverage at $5\%$ ($p = 0.033$) and $1\%$ ($p = 0.015$). Third, at the $5\%$ tail, SAS-NP achieves near-ideal calibration ($\mathrm{VR} = 1.08$, Kupiec UC $p = 0.246$, Christoffersen CC $p = 0.054$), whereas symmetric \texttt{DCC-GARCH-t} fails both coverage tests ($\mathrm{VR} = 1.17$, $\mathrm{CC}\ p = 0.005$); during Crisis Regimes, SAS-NP beats \texttt{DCC-GARCH-t} ($p = 0.059$), \texttt{DCC-GARCH-N} ($p = 0.016$), and \texttt{GAS-t Net} at both $5\%$ ($0.5065$) and $2.5\%$ ($0.7402$), while matching \texttt{ADCC-GARCH-t} statistically across all tails (all DM $p \in [0.130, 0.946]$; e.g., $5\%$ crisis $0.5065$ vs.\ $0.5050$, $p = 0.946$). Fourth, we note transparently that while SAS-NP improves crisis tail-risk FZ0 loss over \texttt{GAS-t Net}, its crisis multivariate log score ($-6.888$) is slightly below \texttt{GAS-t Net} ($-6.856$, DM $p = 0.023$), reflecting occasional conservative variance overshooting on calm days immediately following extreme shock spikes; under semi-annual re-estimation (Table~\ref{tab:rob}), SAS-NP's overall OOS log score rises to $-5.061$, surpassing every multivariate benchmark.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../results/figures/fig8_oos_sota_2026.pdf}
+  \caption{Out-of-Sample Benchmark Comparison (2012--2026): Multivariate Predictive Density Accuracy (Left) and Crisis-Regime Joint VaR--ES FZ0 Loss Against 2026 State-of-the-Art Competitors (Right).}
+  \label{fig:oos_sota}
+\end{figure}
 
 \subsection{Out-of-Sample Portfolio Allocation and Economic Value}
 
