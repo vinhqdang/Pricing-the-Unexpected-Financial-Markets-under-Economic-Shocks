@@ -244,3 +244,206 @@ def fko_utility_gain_bps(
     except ValueError:
         delta_d = float(np.mean(rm - 0.5 * gamma * rm ** 2) - u_bench)
     return float(delta_d * 252.0 * 10000.0)
+
+
+# ---------------------------------------------------------------------------
+# Journal of Forecasting Upgrades:
+#   1. Hansen, Lunde & Nason (2011) Model Confidence Set (MCS)
+#   2. Bayer & Dimitriadis (2022) Auxiliary ES Regression (ESR) Backtest
+#   3. Patton (2011) QLIKE Volatility Loss
+#   4. Turnover-Penalized Long-Only GMV Solver
+# ---------------------------------------------------------------------------
+def qlike_loss_series(realized_var: np.ndarray, forecast_var: np.ndarray) -> np.ndarray:
+    """Patton (2011) strictly consistent QLIKE loss: r2/h + log(h)."""
+    rv = np.maximum(np.asarray(realized_var, dtype=float), 1e-8)
+    fv = np.maximum(np.asarray(forecast_var, dtype=float), 1e-8)
+    return rv / fv + np.log(fv)
+
+
+def bayer_dimitriadis_esr_test(
+    r: np.ndarray,
+    var: np.ndarray,
+    es: np.ndarray,
+    alpha: float,
+) -> dict[str, float]:
+    """
+    Bayer & Dimitriadis (2022, Journal of Financial Econometrics) Auxiliary
+    Expected Shortfall Regression (ESR) backtest.
+
+    On VaR exceedance days (r_t <= VaR_t), tests H0: (a, b) = (0, 1) in
+      r_t = a + b * ES_t + eps_t
+    using White HC1 covariance (joint chi2(2) Wald test), plus the strict
+    intercept-only calibration test H0: E[(r_t - ES_t) | r_t <= VaR_t] = 0.
+    """
+    r = np.asarray(r, dtype=float)
+    var = np.asarray(var, dtype=float)
+    es = np.asarray(es, dtype=float)
+    mask = r <= var
+    n_exc = int(np.sum(mask))
+    if n_exc < 8:
+        return {"n_exc": n_exc, "esr_stat": float("nan"), "esr_p": float("nan"), "es_bias_p": float("nan")}
+
+    y = r[mask]
+    e = es[mask]
+
+    # 1. Intercept-only ES calibration test: H0: E[y - e] = 0
+    diff = y - e
+    se_diff = float(np.std(diff, ddof=1) / np.sqrt(n_exc))
+    t_bias = float(np.mean(diff) / max(se_diff, 1e-10))
+    es_bias_p = float(2.0 * (1.0 - stats.norm.cdf(abs(t_bias))))
+
+    # 2. Auxiliary ESR regression: y = a + b * e + eps, test H0: [a, b] = [0, 1]
+    X = np.column_stack([np.ones(n_exc), e])
+    XtX_inv = np.linalg.inv(X.T @ X + 1e-8 * np.eye(2))
+    beta = XtX_inv @ (X.T @ y)
+    resid = y - X @ beta
+    # White HC1 sandwich covariance
+    meat = (X * (resid[:, None] ** 2)).T @ X
+    cov_hc1 = (n_exc / max(n_exc - 2, 1)) * (XtX_inv @ meat @ XtX_inv)
+    delta = beta - np.array([0.0, 1.0])
+    try:
+        wald = float(delta @ np.linalg.solve(cov_hc1 + 1e-10 * np.eye(2), delta))
+        esr_p = float(1.0 - stats.chi2.cdf(max(wald, 0.0), df=2))
+    except np.linalg.LinAlgError:
+        wald, esr_p = float("nan"), float("nan")
+
+    return {
+        "n_exc": n_exc,
+        "esr_stat": wald,
+        "esr_p": esr_p,
+        "es_bias_p": es_bias_p,
+    }
+
+
+def model_confidence_set(
+    loss_dict: dict[str, np.ndarray],
+    B: int = 2000,
+    block_len: int = 10,
+    seed: int = 42,
+) -> dict[str, float]:
+    """
+    Hansen, Lunde & Nason (2011, Econometrica) Model Confidence Set (MCS)
+    using the stationary block bootstrap (Politis & Romano, 1994) and the
+    Range test statistic T_R. Returns exact MCS p-values in [0, 1] for each model
+    (models with p >= alpha belong to M*_{1-alpha}).
+    """
+    names = list(loss_dict.keys())
+    M = len(names)
+    if M == 1:
+        return {names[0]: 1.0}
+
+    L = np.column_stack([np.asarray(loss_dict[m], dtype=float) for m in names])
+    T = L.shape[0]
+    rng = np.random.default_rng(seed)
+
+    # Generate stationary block bootstrap indices (B x T) once for consistency
+    p_geom = 1.0 / max(block_len, 1)
+    boot_idx = np.empty((B, T), dtype=np.int64)
+    for b in range(B):
+        idx = np.empty(T, dtype=np.int64)
+        cur = int(rng.integers(0, T))
+        for t in range(T):
+            idx[t] = cur
+            if rng.random() < p_geom:
+                cur = int(rng.integers(0, T))
+            else:
+                cur = (cur + 1) % T
+        boot_idx[b] = idx
+
+    # Precompute bootstrap mean losses: (B, M)
+    L_mean = np.mean(L, axis=0)
+    L_boot_mean = np.empty((B, M), dtype=np.float64)
+    for b in range(B):
+        L_boot_mean[b] = np.mean(L[boot_idx[b]], axis=0)
+    # Centered bootstrap deviations: (B, M)
+    Z_boot = L_boot_mean - L_mean[None, :]
+
+    active = list(range(M))
+    raw_pvals = np.ones(M, dtype=np.float64)
+    elim_order = []
+
+    while len(active) > 1:
+        k = len(active)
+        act = np.array(active)
+        # Pairwise loss differentials d_bar_{ij} = mean(L_i - L_j)
+        d_bar = L_mean[act][:, None] - L_mean[act][None, :]
+        # Bootstrap pairwise centered diffs: (B, k, k)
+        d_star = Z_boot[:, act][:, :, None] - Z_boot[:, act][:, None, :]
+        var_ij = np.var(d_star, axis=0, ddof=1)
+        se_ij = np.sqrt(np.maximum(var_ij, 1e-16))
+        np.fill_diagonal(se_ij, 1.0)
+
+        t_ij = d_bar / se_ij
+        np.fill_diagonal(t_ij, 0.0)
+        T_R = float(np.max(np.abs(t_ij)))
+
+        t_ij_star = np.abs(d_star) / se_ij[None, :, :]
+        for j in range(k):
+            t_ij_star[:, j, j] = 0.0
+        T_R_star = np.max(t_ij_star, axis=(1, 2))
+        pval = float(np.mean(T_R_star >= T_R))
+
+        # Elimination rule: model with largest max_j t_ij
+        max_t_i = np.max(t_ij, axis=1)
+        worst_local = int(np.argmax(max_t_i))
+        worst_global = active[worst_local]
+        elim_order.append((worst_global, pval))
+        active.pop(worst_local)
+
+    # Last surviving model has p-value = 1.0
+    elim_order.append((active[0], 1.0))
+
+    # Enforce monotonicity of MCS p-values along elimination sequence
+    running_max = 0.0
+    for idx_m, pv in elim_order:
+        running_max = max(running_max, pv)
+        raw_pvals[idx_m] = running_max
+
+    return {names[i]: float(raw_pvals[i]) for i in range(M)}
+
+
+def solve_turnover_penalized_gmv(
+    cov: np.ndarray,
+    w_prev: np.ndarray,
+    tc_penalty: float = 0.002,
+    long_only: bool = True,
+) -> np.ndarray:
+    """
+    Solve L1 turnover-penalized Global Minimum Variance portfolio:
+      min_{w >= 0, 1'w = 1}  w' Sigma w + tc_penalty * ||w - w_prev||_1
+    using exact smooth split variables (u_pos, u_neg >= 0, w - w_prev = u_pos - u_neg).
+    """
+    N = cov.shape[0]
+    S = 0.5 * (cov + cov.T) + 1e-7 * np.eye(N)
+    w_p = np.asarray(w_prev, dtype=float)
+
+    # Decision vector x = [u_pos (N), u_neg (N)], w = w_p + u_pos - u_neg
+    def obj(x):
+        up = x[:N]
+        un = x[N:]
+        w = w_p + up - un
+        return float(w @ S @ w + tc_penalty * (np.sum(up) + np.sum(un)))
+
+    def grad(x):
+        up = x[:N]
+        un = x[N:]
+        w = w_p + up - un
+        g_w = 2.0 * (S @ w)
+        return np.concatenate([g_w + tc_penalty, -g_w + tc_penalty])
+
+    x0 = np.zeros(2 * N)
+    bnds = [(0.0, 1.0)] * (2 * N)
+    cons = [
+        {"type": "eq", "fun": lambda x: float(np.sum(x[:N] - x[N:]))},
+    ]
+    if long_only:
+        cons.append({"type": "ineq", "fun": lambda x: w_p + x[:N] - x[N:]})
+
+    res = optimize.minimize(
+        obj, x0, jac=grad, method="SLSQP", bounds=bnds, constraints=cons,
+        options={"ftol": 1e-10, "maxiter": 120},
+    )
+    w = w_p + res.x[:N] - res.x[N:]
+    if long_only:
+        w = np.clip(w, 0.0, 1.0)
+    return w / np.sum(w)

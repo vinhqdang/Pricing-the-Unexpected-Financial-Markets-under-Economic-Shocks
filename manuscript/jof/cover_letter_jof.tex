@@ -1,0 +1,53 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathptmx}
+\usepackage{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+
+\begin{document}
+\thispagestyle{empty}
+
+\textbf{Quang-Vinh Dang}\\
+British University Vietnam\\
+Hung Yen, Vietnam\\
+Email: \texttt{vinh.dq4@buv.edu.vn}
+
+\vspace{12pt}
+\today
+
+\vspace{12pt}
+\textbf{To the Editors,}\\
+\textit{Journal of Forecasting}\\
+John Wiley \& Sons, Ltd.
+
+\vspace{10pt}
+\textbf{Subject:} Submission of Research Article --- ``Shock-Adaptive Score-Driven Network Forecasting of Global Financial Risks, Tail Densities, and Contagion''
+
+\vspace{6pt}
+Dear Editors,
+
+I am pleased to submit the original research manuscript entitled \textit{``Shock-Adaptive Score-Driven Network Forecasting of Global Financial Risks, Tail Densities, and Contagion''} (short running title: \textit{``Shock-Adaptive Score-Driven Network Forecasting''}) for consideration for publication in the \textit{Journal of Forecasting}.
+
+\textbf{Contribution to Forecasting Methodology and Empirical Risk Prediction:}
+Forecasting multivariate financial densities, systemic contagion, and multi-horizon tail risks (Value-at-Risk and Expected Shortfall) during unexpected macroeconomic disturbances remains a core challenge in financial econometrics. Standard heavy-tailed Generalized Autoregressive Score (GAS) filters face an inherent ``shock-trimming paradox'': their Student-$t$ robustness weights downweight extreme returns as idiosyncratic noise, inadvertently muting genuine macroeconomic shocks precisely when rapid adaptation is most needed. Conversely, rolling-window spillover measures lag sudden regime transitions and remain disconnected from equilibrium risk pricing.
+
+This paper introduces \textit{Shock-Adaptive Score-Driven Network Pricing} (SAS-NP), a unified two-pillar forecasting and conditional asset-pricing framework combining a Leontief cross-market contagion multiplier $M(\rho_t) = (I_N - \rho_t W)^{-1}$ with a smoothly damped, dual-channel shock-gated score recursion. Evaluated on nearly two decades of synchronous daily data across eight global asset classes and four strictly causal, disjointly identified economic shock series (2008--2026, $T = 4{,}689$ trading days) against nine competing benchmarks---including 2026 asymmetric Student-$t$ ADCC-GARCH, break-regime GAS, and Neyman-orthogonal quantile--Expected Shortfall regression models---our key forecasting findings are:
+\begin{itemize}
+  \item \textbf{Real-Time Early Warning \& Multivariate Density Accuracy:} SAS-NP's real-time dynamic correlation monitor ($\mathrm{MADC}_t$) flags the 2020 COVID-19 shock roughly one month ahead of rolling VAR connectedness, while smoothly damped shock gating significantly outperforms ADCC-GARCH-$t$ ($\mathrm{DM} = -2.90$, $p = 0.004$) and classical benchmarks ($p < 0.001$) in out-of-sample multivariate log score.
+  \item \textbf{Model Confidence Set (MCS) \& Multi-Horizon ($h = 1, 5, 22$ Days) Superiority:} Using Hansen--Lunde--Nason stationary block-bootstrap MCS tests and Bayer--Dimitriadis Expected Shortfall regression backtests, SAS-NP survives inside the $90\%$ MCS across every multivariate density, crisis tail-risk, and multi-horizon criterion (whereas ADCC-GARCH-$t$ is excluded from the density MCS and 2026 univariate tail benchmarks are excluded from tail/volatility MCS), and ranks first overall in one-month ($h = 22$) crisis $5\%$ FZ0 loss ($2.3653$, MCS $p = 1.00$).
+  \item \textbf{Economic Value:} Under $L_1$ turnover-penalized minimum-variance allocation net of $5$ bps transaction costs, SAS-NP achieves the lowest maximum drawdown ($-8.09\%$) of every competing model while improving net Sharpe by $+8.4\%$ and delivering $+14.2$ bps/year FKO utility gains over shock-free score-driven portfolios.
+\end{itemize}
+
+\textbf{Compliance Declarations:}
+This manuscript is original, has not been published previously, and is not under consideration elsewhere. Both a blinded manuscript (PDF and LaTeX source ZIP formatted in Wiley's template) and a separate DOCX Title Page have been prepared for double-anonymous peer review. The author declares no conflicts of interest, and full replication data instructions and code are publicly archived.
+
+Thank you very much for your time and consideration.
+
+\vspace{10pt}
+Sincerely,\\[16pt]
+\textbf{Quang-Vinh Dang}\\
+British University Vietnam, Hung Yen, Vietnam\\
+\texttt{vinh.dq4@buv.edu.vn}
+
+\end{document}

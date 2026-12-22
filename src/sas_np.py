@@ -871,16 +871,14 @@ def run_expanding_sas_np_predictive(
     start_idx: int = 1000,
     reest_freq: int = 252,
     include_shock_gate: bool = True,
+    damped_shock_gate: bool = False,
 ) -> dict[str, np.ndarray]:
     """
     Strictly causal expanding-window one-step-ahead predictive density & covariance filter
     for SAS-NP (and its shock-gate-free ablation GAS-t Net when include_shock_gate=False).
 
-    Combines:
-      1. Shock-gated asymmetric Student-t score-driven marginal scales D_{r,t},
-      2. Robust Student-t score-driven correlation matrix C_t with adverse-shock network
-         contagion shift along W,
-      3. Structural Leontief contagion state rho_t and NASI_t for systemic-risk monitoring.
+    When damped_shock_gate=True, applies smooth concave saturation 2*tanh(psi/2) to
+    centered shock energies to prevent post-extreme-shock variance overshooting.
     """
     T, N = R.shape
     T_oos = T - start_idx
@@ -898,8 +896,13 @@ def run_expanding_sas_np_predictive(
 
     for blk_start in range(start_idx, T, reest_freq):
         blk_end = min(blk_start + reest_freq, T)
-        psi_tot = np.ascontiguousarray(raw_psi_tot[:blk_end] - np.mean(raw_psi_tot[:blk_start]), dtype=np.float64)
-        psi_neg = np.ascontiguousarray(raw_psi_neg[:blk_end] - np.mean(raw_psi_neg[:blk_start]), dtype=np.float64)
+        psi_tot = raw_psi_tot[:blk_end] - np.mean(raw_psi_tot[:blk_start])
+        psi_neg = raw_psi_neg[:blk_end] - np.mean(raw_psi_neg[:blk_start])
+        if damped_shock_gate:
+            psi_tot = 2.0 * np.tanh(0.5 * psi_tot)
+            psi_neg = 2.0 * np.tanh(0.5 * psi_neg)
+        psi_tot = np.ascontiguousarray(psi_tot, dtype=np.float64)
+        psi_neg = np.ascontiguousarray(psi_neg, dtype=np.float64)
 
         R_tr = R[:blk_start]
         mu_vec = np.mean(R_tr, axis=0)
