@@ -378,15 +378,18 @@ def make_fig7_regime_nasi(results: dict) -> None:
 def make_fig8_oos_sota_2026(results: dict) -> None:
     dens = results["oos"]["density"]
     tail = results["oos"]["tail"]
-    rob_sa = results["robustness"]["semiannual_reest"]
+    mr_path = os.path.join(REPO_ROOT, "results", "tables", "major_revision_results.json")
+    mr = json.load(open(mr_path, "r", encoding="utf-8")) if os.path.exists(mr_path) else None
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.6), gridspec_kw={"width_ratios": [1.0, 1.25]})
 
     # Left panel: Full OOS Multivariate Predictive Log Score (higher = better)
+    uni_ls = mr["density_ls_stats"]["SAS-NP (Unified)"]["full_ls"] if mr else -5.045
+    p2_ls = mr["density_ls_stats"]["SAS-NP (P2)"]["full_ls"] if mr else -5.067
     m_order = [
-        ("SAS-NP (Semi-Annual)", rob_sa["sas_log_score"], "#b91c1c"),
+        ("SAS-NP (Unified P1+P2)", uni_ls, "#991b1b"),
         ("DCC-GARCH-t", dens["DCC-GARCH-t"]["mean_log_score"], "#64748b"),
-        ("SAS-NP (Annual)", dens["SAS-NP"]["mean_log_score"], "#dc2626"),
+        ("SAS-NP (Pillar 2)", p2_ls, "#dc2626"),
         ("GAS-t Net", dens["GAS-t Net"]["mean_log_score"], "#94a3b8"),
         ("ADCC-GARCH-t (2026)", dens["ADCC-GARCH-t"]["mean_log_score"], "#2563eb"),
         ("DCC-GARCH-N", dens["DCC-GARCH-N"]["mean_log_score"], "#94a3b8"),
@@ -402,14 +405,16 @@ def make_fig8_oos_sota_2026(results: dict) -> None:
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels(names, fontsize=8.5)
     ax1.invert_yaxis()
-    ax1.set_xlim(-6.60, -4.88)
+    ax1.set_xlim(-6.60, -4.85)
     ax1.set_xlabel("Mean Multivariate Predictive Log Score (Higher = Better)")
     ax1.set_title("(a) OOS Multivariate Density Accuracy (2012–2026)", fontweight="bold")
     ax1.grid(axis="x", ls=":", alpha=0.5)
     for y, v, n in zip(y_pos, vals, names):
         star = ""
-        if "ADCC" in n or "DCC-GARCH-N" in n or "EWMA" in n or "HS-250" in n:
+        if "ADCC" in n or "DCC-GARCH-N" in n or "EWMA" in n or "HS-250" in n or "GAS-t" in n:
             star = "***"
+        elif "DCC-GARCH-t" in n:
+            star = "*"
         ax1.text(v - 0.03, y, f"{v:.3f}{star}", ha="right", va="center",
                  fontsize=7.8, fontweight="bold" if "SAS-NP" in n else "normal",
                  color="#991b1b" if "SAS-NP" in n else "#111827")

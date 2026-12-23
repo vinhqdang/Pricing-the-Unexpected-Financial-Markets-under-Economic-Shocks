@@ -265,53 +265,117 @@ def bayer_dimitriadis_esr_test(
     var: np.ndarray,
     es: np.ndarray,
     alpha: float,
+    max_lag: int | None = None,
 ) -> dict[str, float]:
     """
     Bayer & Dimitriadis (2022, Journal of Financial Econometrics) Auxiliary
-    Expected Shortfall Regression (ESR) backtest.
+    Expected Shortfall Regression (ESR) backtest on the FULL sample t = 1,...,T.
 
-    On VaR exceedance days (r_t <= VaR_t), tests H0: (a, b) = (0, 1) in
-      r_t = a + b * ES_t + eps_t
-    using White HC1 covariance (joint chi2(2) Wald test), plus the strict
-    intercept-only calibration test H0: E[(r_t - ES_t) | r_t <= VaR_t] = 0.
+    Uses the strictly consistent / Neyman-orthogonal ES pseudo-outcome:
+      Z_t = VaR_t + (1 / alpha) * 1{r_t <= VaR_t} * (r_t - VaR_t)
+    which satisfies E_{t-1}[Z_t] = ES_t under correct VaR/ES calibration, and
+    regresses Z_t = a + b * ES_t + u_t over ALL T observations, testing
+    H0: (a, b) = (0, 1) via a Newey-West HAC joint chi2(2) Wald statistic.
+    Also reports the one-parameter intercept-only ES calibration test
+    H0: E[Z_t - ES_t] = 0 with Newey-West HAC standard error.
     """
     r = np.asarray(r, dtype=float)
     var = np.asarray(var, dtype=float)
     es = np.asarray(es, dtype=float)
-    mask = r <= var
-    n_exc = int(np.sum(mask))
-    if n_exc < 8:
+    T = len(r)
+    n_exc = int(np.sum(r <= var))
+    if T < 30 or n_exc < 5:
         return {"n_exc": n_exc, "esr_stat": float("nan"), "esr_p": float("nan"), "es_bias_p": float("nan")}
 
-    y = r[mask]
-    e = es[mask]
+    if max_lag is None:
+        max_lag = int(np.floor(4.0 * (T / 100.0) ** (2.0 / 9.0)))
 
-    # 1. Intercept-only ES calibration test: H0: E[y - e] = 0
-    diff = y - e
-    se_diff = float(np.std(diff, ddof=1) / np.sqrt(n_exc))
-    t_bias = float(np.mean(diff) / max(se_diff, 1e-10))
-    es_bias_p = float(2.0 * (1.0 - stats.norm.cdf(abs(t_bias))))
+    # Full-sample Neyman-orthogonal pseudo-outcome Z_t
+    hit = (r <= var).astype(float)
+    Z = var + (1.0 / alpha) * hit * (r - var)
 
-    # 2. Auxiliary ESR regression: y = a + b * e + eps, test H0: [a, b] = [0, 1]
-    X = np.column_stack([np.ones(n_exc), e])
+    # 1. Intercept-only ES calibration test: H0: E[Z_t - ES_t] = 0
+    diff = Z - es
+    d_bar = float(np.mean(diff))
+    dc = diff - d_bar
+    g0 = float(np.dot(dc, dc) / T)
+    lrv = g0
+    for lag in range(1, max_lag + 1):
+        w = 1.0 - lag / (max_lag + 1.0)
+        gl = float(np.dot(dc[lag:], dc[:-lag]) / T)
+        lrv += 2.0 * w * gl
+    se_bias = np.sqrt(max(lrv / T, 1e-16))
+    es_bias_p = float(2.0 * (1.0 - stats.norm.cdf(abs(d_bar / se_bias))))
+
+    # 2. Full-sample Auxiliary ESR regression: Z_t = a + b * ES_t + u_t
+    X = np.column_stack([np.ones(T), es])
     XtX_inv = np.linalg.inv(X.T @ X + 1e-8 * np.eye(2))
-    beta = XtX_inv @ (X.T @ y)
-    resid = y - X @ beta
-    # White HC1 sandwich covariance
-    meat = (X * (resid[:, None] ** 2)).T @ X
-    cov_hc1 = (n_exc / max(n_exc - 2, 1)) * (XtX_inv @ meat @ XtX_inv)
+    beta = XtX_inv @ (X.T @ Z)
+    u = Z - X @ beta
+
+    # Newey-West HAC sandwich covariance for (a, b)
+    S = X * u[:, None]  # T x 2 score matrix
+    Omega = (S.T @ S) / T
+    for lag in range(1, max_lag + 1):
+        w = 1.0 - lag / (max_lag + 1.0)
+        G_l = (S[lag:].T @ S[:-lag]) / T
+        Omega += w * (G_l + G_l.T)
+    cov_nw = T * (XtX_inv @ Omega @ XtX_inv)
     delta = beta - np.array([0.0, 1.0])
     try:
-        wald = float(delta @ np.linalg.solve(cov_hc1 + 1e-10 * np.eye(2), delta))
+        wald = float(delta @ np.linalg.solve(cov_nw + 1e-12 * np.eye(2), delta))
         esr_p = float(1.0 - stats.chi2.cdf(max(wald, 0.0), df=2))
     except np.linalg.LinAlgError:
         wald, esr_p = float("nan"), float("nan")
 
     return {
         "n_exc": n_exc,
+        "a_hat": float(beta[0]),
+        "b_hat": float(beta[1]),
         "esr_stat": wald,
         "esr_p": esr_p,
         "es_bias_p": es_bias_p,
+    }
+
+
+def bootstrap_portfolio_diff_ci(
+    r_model: np.ndarray,
+    r_bench: np.ndarray,
+    gamma: float = 6.0,
+    B: int = 1000,
+    block_len: int = 10,
+    seed: int = 42,
+) -> dict[str, float]:
+    """Stationary block bootstrap 95% CIs for Sharpe difference and FKO utility gain."""
+    rm = np.asarray(r_model, dtype=float)
+    rb = np.asarray(r_bench, dtype=float)
+    T = len(rm)
+    rng = np.random.default_rng(seed)
+    p_geom = 1.0 / max(block_len, 1)
+
+    d_sharpe = np.empty(B)
+    d_fko = np.empty(B)
+    for b in range(B):
+        idx = np.empty(T, dtype=np.int64)
+        cur = int(rng.integers(0, T))
+        for t in range(T):
+            idx[t] = cur
+            cur = int(rng.integers(0, T)) if rng.random() < p_geom else (cur + 1) % T
+        rm_b = rm[idx]
+        rb_b = rb[idx]
+        sr_m = float(np.mean(rm_b) / max(np.std(rm_b, ddof=1), 1e-8) * np.sqrt(252.0))
+        sr_b = float(np.mean(rb_b) / max(np.std(rb_b, ddof=1), 1e-8) * np.sqrt(252.0))
+        d_sharpe[b] = sr_m - sr_b
+        # Fast quadratic utility approximation for bootstrap FKO (bps/yr)
+        um = float(np.mean((rm_b / 100.0) - 0.5 * gamma * ((rm_b / 100.0) ** 2)))
+        ub = float(np.mean((rb_b / 100.0) - 0.5 * gamma * ((rb_b / 100.0) ** 2)))
+        d_fko[b] = (um - ub) * 252.0 * 10000.0
+
+    return {
+        "d_sharpe_lo": float(np.percentile(d_sharpe, 2.5)),
+        "d_sharpe_hi": float(np.percentile(d_sharpe, 97.5)),
+        "d_fko_lo": float(np.percentile(d_fko, 2.5)),
+        "d_fko_hi": float(np.percentile(d_fko, 97.5)),
     }
 
 

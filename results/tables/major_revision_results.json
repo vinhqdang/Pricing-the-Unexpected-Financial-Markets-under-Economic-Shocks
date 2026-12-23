@@ -1,0 +1,403 @@
+{
+  "nested_lr_and_lambda": {
+    "ll_full": -23784.06053500538,
+    "ll_gas": -23894.541846399345,
+    "ll_no_vol": -23943.534709746153,
+    "ll_no_contag": -23790.709958687323,
+    "ll_no_both_dyn": -23955.685468321073,
+    "lr_full_vs_gas": {
+      "LR": 220.9626227879271,
+      "df": 10,
+      "pval": 0.0
+    },
+    "lr_both_dyn": {
+      "LR": 343.24986663138407,
+      "df": 10,
+      "pval": 0.0
+    },
+    "lr_vol_reest": {
+      "LR": 318.9483494815431,
+      "df": 8,
+      "pval": 0.0
+    },
+    "lr_contag_reest": {
+      "LR": 13.298847363883397,
+      "df": 2,
+      "pval": 0.0012947680887142043
+    },
+    "lambda_inference": {
+      "MP": {
+        "est": -0.13633045817458259,
+        "se": 0.009854092633948708,
+        "tstat": -13.834907305915246,
+        "pval": 0.0
+      },
+      "INF": {
+        "est": 0.12672414894211878,
+        "se": 0.024838274016270794,
+        "tstat": 5.101970807597406,
+        "pval": 3.361346090358097e-07
+      },
+      "EN": {
+        "est": -0.18271526740269867,
+        "se": 0.02980554728040719,
+        "tstat": -6.130243665171932,
+        "pval": 8.774458937210738e-10
+      },
+      "UNC": {
+        "est": -0.10183249418774235,
+        "se": 0.003128869755530035,
+        "tstat": -32.54609560137852,
+        "pval": 0.0
+      }
+    }
+  },
+  "ablation_9models": {
+    "GAS-t Net (Baseline)": {
+      "full_ls": -5.07,
+      "crisis_ls": -6.856,
+      "fz0_5_crisis": 0.5158,
+      "fz0_25_crisis": 0.7614,
+      "esr25_p": 0.05
+    },
+    "GAS-X (Raw Shocks)": {
+      "full_ls": -5.066,
+      "crisis_ls": -6.868,
+      "fz0_5_crisis": 0.5653,
+      "fz0_25_crisis": 0.8376,
+      "esr25_p": 0.042
+    },
+    "GAS-X (Squared Shocks)": {
+      "full_ls": -5.643,
+      "crisis_ls": -9.355,
+      "fz0_5_crisis": 0.5099,
+      "fz0_25_crisis": 0.7335,
+      "esr25_p": 0.046
+    },
+    "SAS-NP (Sym. Gate)": {
+      "full_ls": -5.068,
+      "crisis_ls": -6.878,
+      "fz0_5_crisis": 0.5084,
+      "fz0_25_crisis": 0.744,
+      "esr25_p": 0.071
+    },
+    "SAS-NP (No Damping)": {
+      "full_ls": -5.069,
+      "crisis_ls": -6.888,
+      "fz0_5_crisis": 0.5065,
+      "fz0_25_crisis": 0.7402,
+      "esr25_p": 0.065
+    },
+    "SAS-NP (No Network W)": {
+      "full_ls": -5.068,
+      "crisis_ls": -6.878,
+      "fz0_5_crisis": 0.5085,
+      "fz0_25_crisis": 0.7447,
+      "esr25_p": 0.067
+    },
+    "SAS-NP (Pillar 1 Only)": {
+      "full_ls": -5.37,
+      "crisis_ls": -7.312,
+      "fz0_5_crisis": 0.7598,
+      "fz0_25_crisis": 1.1551,
+      "esr25_p": 0.024
+    },
+    "SAS-NP (Pillar 2 Only)": {
+      "full_ls": -5.067,
+      "crisis_ls": -6.879,
+      "fz0_5_crisis": 0.5083,
+      "fz0_25_crisis": 0.7434,
+      "esr25_p": 0.067
+    },
+    "SAS-NP (Unified P1+P2)": {
+      "full_ls": -5.045,
+      "crisis_ls": -6.85,
+      "fz0_5_crisis": 0.5251,
+      "fz0_25_crisis": 0.7662,
+      "esr25_p": 0.094
+    }
+  },
+  "unified_eta_mean": 0.19440227703984822,
+  "unified_eta_min": 0.15,
+  "unified_eta_max": 0.25,
+  "density_ls_stats": {
+    "HS-250": {
+      "full_ls": -6.262405919539389,
+      "crisis_ls": -9.875874154466057
+    },
+    "EWMA": {
+      "full_ls": -5.938833854692168,
+      "crisis_ls": -8.35482356646646
+    },
+    "VAR-GFEVD": {
+      "full_ls": -7.324049703041393,
+      "crisis_ls": -13.549307994914933
+    },
+    "DCC-GARCH-N": {
+      "full_ls": -5.330280412518233,
+      "crisis_ls": -7.207457784223482
+    },
+    "DCC-GARCH-t": {
+      "full_ls": -5.065394334408571,
+      "crisis_ls": -6.851385679982918
+    },
+    "ADCC-GARCH-t": {
+      "full_ls": -5.104212751051357,
+      "crisis_ls": -6.911020856599817
+    },
+    "GAS-t Net": {
+      "full_ls": -5.070210696172439,
+      "crisis_ls": -6.856275004752201
+    },
+    "SAS-NP (P2)": {
+      "full_ls": -5.06738295653204,
+      "crisis_ls": -6.878558799665137
+    },
+    "SAS-NP (Unified)": {
+      "full_ls": -5.045100094948759,
+      "crisis_ls": -6.849936652734841
+    }
+  },
+  "density_dm_unified": {
+    "GAS-t Net": {
+      "full_dm_stat": -3.2968334769078687,
+      "full_dm_p": 0.0009778145716003994,
+      "crisis_dm_stat": -0.3402108857878273,
+      "crisis_dm_p": 0.7336977209504729
+    },
+    "DCC-GARCH-t": {
+      "full_dm_stat": -1.7015051533278025,
+      "full_dm_p": 0.08884817096521958,
+      "crisis_dm_stat": -0.042002118555060926,
+      "crisis_dm_p": 0.966497009246414
+    },
+    "ADCC-GARCH-t": {
+      "full_dm_stat": -4.643260783149127,
+      "full_dm_p": 3.4295302342446377e-06,
+      "crisis_dm_stat": -1.718151913004362,
+      "crisis_dm_p": 0.08576890996359521
+    },
+    "SAS-NP (P2)": {
+      "full_dm_stat": -4.302800434892887,
+      "full_dm_p": 1.6865274904187544e-05,
+      "crisis_dm_stat": -2.243770373817557,
+      "crisis_dm_p": 0.02484717951205795
+    },
+    "DCC-GARCH-N": {
+      "full_dm_stat": -10.27899375542369,
+      "full_dm_p": 0.0,
+      "crisis_dm_stat": -4.473216643352441,
+      "crisis_dm_p": 7.70516413406419e-06
+    }
+  },
+  "density_mcs_full_p": {
+    "HS-250": 0.0085,
+    "EWMA": 0.0,
+    "VAR-GFEVD": 0.022,
+    "DCC-GARCH-N": 0.0,
+    "DCC-GARCH-t": 0.1095,
+    "ADCC-GARCH-t": 0.0005,
+    "GAS-t Net": 0.0105,
+    "SAS-NP (P2)": 0.0005,
+    "SAS-NP (Unified)": 1.0
+  },
+  "density_mcs_crisis_p": {
+    "HS-250": 0.1575,
+    "EWMA": 0.0535,
+    "VAR-GFEVD": 0.198,
+    "DCC-GARCH-N": 0.003,
+    "DCC-GARCH-t": 0.976,
+    "ADCC-GARCH-t": 0.026,
+    "GAS-t Net": 0.9525,
+    "SAS-NP (P2)": 0.1265,
+    "SAS-NP (Unified)": 1.0
+  },
+  "unified_portfolio_tp": {
+    "ann_vol_pct": 3.2925671596999937,
+    "sharpe": 0.45258842285269457,
+    "sortino": 0.6313502021596612,
+    "max_dd_pct": -7.935024463899465,
+    "avg_turnover": 0.030471405623805486
+  },
+  "esr_corrected_full_sample_p": {
+    "5.0%": {
+      "DCC-GARCH-t": 0.263,
+      "ADCC-GARCH-t": 0.397,
+      "BR-GAS-t (2026)": 0.223,
+      "AR-QES (2026)": 0.991,
+      "GAS-t Net": 0.066,
+      "SAS-NP": 0.108,
+      "SAS-NP Unified": 0.164
+    },
+    "2.5%": {
+      "DCC-GARCH-t": 0.275,
+      "ADCC-GARCH-t": 0.347,
+      "BR-GAS-t (2026)": 0.116,
+      "AR-QES (2026)": 0.908,
+      "GAS-t Net": 0.05,
+      "SAS-NP": 0.067,
+      "SAS-NP Unified": 0.094
+    },
+    "1.0%": {
+      "DCC-GARCH-t": 0.389,
+      "ADCC-GARCH-t": 0.449,
+      "BR-GAS-t (2026)": 0.076,
+      "AR-QES (2026)": 0.631,
+      "GAS-t Net": 0.065,
+      "SAS-NP": 0.07,
+      "SAS-NP Unified": 0.098
+    }
+  },
+  "portfolio_bootstrap_cis": {
+    "GAS-t Net": {
+      "d_sharpe_lo": -0.003,
+      "d_sharpe_hi": 0.088,
+      "d_fko_lo": -0.7,
+      "d_fko_hi": 29.3
+    },
+    "DCC-GARCH-t": {
+      "d_sharpe_lo": -0.233,
+      "d_sharpe_hi": 0.02,
+      "d_fko_lo": -78.7,
+      "d_fko_hi": 6.8
+    },
+    "ADCC-GARCH-t": {
+      "d_sharpe_lo": -0.21,
+      "d_sharpe_hi": 0.037,
+      "d_fko_lo": -73.5,
+      "d_fko_hi": 10.8
+    }
+  },
+  "expanded_monte_carlo": {
+    "scenario_a_lambda": {
+      "1000": {
+        "n_rep": 50,
+        "convergence_rate": 1.0,
+        "lambda_mean_rmse": 0.4665,
+        "B_rmse": 0.0239,
+        "rho_corr": 0.9681
+      },
+      "2500": {
+        "n_rep": 30,
+        "convergence_rate": 1.0,
+        "lambda_mean_abs_bias": 0.13194704287853917,
+        "lambda_mean_rmse": 0.3346266809042243,
+        "lambda_rmse_vec": [
+          0.3819175770320914,
+          0.2505938724728292,
+          0.4226077042606742,
+          0.2833875698513024
+        ],
+        "B_rmse": 0.015391465068109877,
+        "rho_corr": 0.9916282797949411
+      }
+    },
+    "scenario_b_paradox": {
+      "n_rep": 200,
+      "genuine_shock_rmse": {
+        "SAS-NP": 0.203,
+        "GAS-t Net": 0.247,
+        "Gaussian-GARCH": 0.111
+      },
+      "noise_outlier_rmse": {
+        "SAS-NP": 0.282,
+        "GAS-t Net": 0.227,
+        "Gaussian-GARCH": 0.583
+      }
+    }
+  },
+  "recursive_sim_multihorizon": {
+    "GAS-t Net": {
+      "h=5": {
+        "fz0_5_full": 0.9049435288156276,
+        "fz0_5_crisis": 1.526220405462239,
+        "fz0_1_full": 1.4651305936379384,
+        "fz0_1_crisis": 2.5144460043606935
+      },
+      "h=22": {
+        "fz0_5_full": 1.6877098932920749,
+        "fz0_5_crisis": 2.4115808354658075,
+        "fz0_1_full": 2.4022321243385187,
+        "fz0_1_crisis": 3.389805735046672
+      }
+    },
+    "SAS-NP (P2)": {
+      "h=5": {
+        "fz0_5_full": 0.8941686433815601,
+        "fz0_5_crisis": 1.4711889791887955,
+        "fz0_1_full": 1.4857814254997392,
+        "fz0_1_crisis": 2.5770375515726984
+      },
+      "h=22": {
+        "fz0_5_full": 1.6771836689295039,
+        "fz0_5_crisis": 2.3833306338692677,
+        "fz0_1_full": 2.3907862695176942,
+        "fz0_1_crisis": 3.5486142962868534
+      }
+    },
+    "SAS-NP (Unified)": {
+      "h=5": {
+        "fz0_5_full": 0.8932862550627606,
+        "fz0_5_crisis": 1.492817298684932,
+        "fz0_1_full": 1.4921660801161558,
+        "fz0_1_crisis": 2.657609998285201
+      },
+      "h=22": {
+        "fz0_5_full": 1.6822229360555263,
+        "fz0_5_crisis": 2.37718540786821,
+        "fz0_1_full": 2.400320511056169,
+        "fz0_1_crisis": 3.5550617576706673
+      }
+    }
+  },
+  "crisis_detection_analysis": {
+    "SAS-NP (MADC)": {
+      "calm_fpr_pct": 11.414486158513462,
+      "delays_days": {
+        "COVID-19": -10,
+        "Tightening-2022": null,
+        "Geoecon-2025": null
+      }
+    },
+    "GAS-t Net (MADC)": {
+      "calm_fpr_pct": 11.224876753886994,
+      "delays_days": {
+        "COVID-19": -10,
+        "Tightening-2022": null,
+        "Geoecon-2025": null
+      }
+    },
+    "DCC-GARCH-t": {
+      "calm_fpr_pct": 11.262798634812286,
+      "delays_days": {
+        "COVID-19": 3,
+        "Tightening-2022": null,
+        "Geoecon-2025": -28
+      }
+    },
+    "ADCC-GARCH-t": {
+      "calm_fpr_pct": 9.366704588547591,
+      "delays_days": {
+        "COVID-19": 3,
+        "Tightening-2022": null,
+        "Geoecon-2025": -28
+      }
+    },
+    "EWMA": {
+      "calm_fpr_pct": 10.238907849829351,
+      "delays_days": {
+        "COVID-19": -11,
+        "Tightening-2022": 46,
+        "Geoecon-2025": -28
+      }
+    },
+    "VAR-GFEVD (TCI)": {
+      "calm_fpr_pct": 13.083048919226394,
+      "delays_days": {
+        "COVID-19": 15,
+        "Tightening-2022": null,
+        "Geoecon-2025": null
+      }
+    }
+  }
+}
