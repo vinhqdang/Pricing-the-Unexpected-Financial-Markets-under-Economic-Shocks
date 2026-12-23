@@ -975,10 +975,11 @@ def run_expanding_sas_np_predictive(
             C = 0.5 * (C + C.T)
             eigvals_c, eigvecs_c = np.linalg.eigh(C)
             if eigvals_c[0] < 1e-4:
-                eigvals_c = np.maximum(eigvals_c, 1e-4)
+                eigvals_c = np.maximum(eigvals_c, 0.0)
                 C = (eigvecs_c * eigvals_c[None, :]) @ eigvecs_c.T
-                d2 = np.sqrt(np.diag(C))
+                d2 = np.sqrt(np.maximum(np.diag(C), 1e-12))
                 C = C / np.outer(d2, d2)
+                C = (1.0 - 1e-4) * C + 1e-4 * np.eye(N)
             if t >= blk_start:
                 k = t - start_idx
                 sd = np.exp(h_blk[t])

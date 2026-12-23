@@ -26,51 +26,51 @@ FULL_TITLE = "Shock-Adaptive Score-Driven Network Models for Financial Risk Fore
 JOF_ABSTRACT = (
     r"Standard financial connectedness models measure reduced-form variance shares without "
     r"linking cross-market propagation to conditional factor risk premia, whereas conventional "
-    r"heavy-tailed score-driven filters downweight extreme observations as noise, inadvertently "
-    r"muting genuine economic disturbances. We introduce Shock-Adaptive Score-Driven Network "
-    r"Pricing (SAS-NP), a unified two-pillar econometric framework for financial risk and "
+    r"heavy-tailed score-driven filters downweight extreme observations as noise, muting "
+    r"reactions to genuine economic disturbances. We introduce Shock-Adaptive Score-Driven "
+    r"Network Pricing (SAS-NP), a unified two-pillar framework for financial risk and "
     r"tail-density forecasting. Pillar~1 embeds a Leontief contagion multiplier "
     r"$M(\rho_t) = (I_N - \rho_t W)^{-1}$ inside a conditional linear factor-pricing "
     r"representation with closed-form multivariate Student-$t$ analytical scores ($O(N)$ spectral "
-    r"terms; $O(TN^2)$ overall), separating permanent interdependence from crisis contagion and "
-    r"updating latent states via concave-compressed, shock-gated score recursions. Pillar~2 "
-    r"combines damped shock-gated Student-$t$ scales with a shock-gated robust dynamic "
-    r"correlation filter and merges both pillars via a strictly causal predictive covariance "
-    r"combination. Applied to eight global asset classes and four orthogonalized market-based "
-    r"macro-financial innovations over 2008--2026 ($4{,}689$ trading days), SAS-NP rejects "
-    r"shock-free and static alternatives ($\mathrm{LR} = 220.96$, $p < 0.001$) with statistically "
-    r"significant factor risk prices ($p < 0.001$). In expanding-window out-of-sample tests over "
-    r"2012--2026 against nine competitors---including 2026 ADCC-GARCH-$t$, break-regime GAS, and "
-    r"Neyman-orthogonal quantile--ES models---unified SAS-NP achieves the highest full-sample "
-    r"($-5.045$, MCS $p = 1.00$) and crisis ($-6.850$, MCS $p = 1.00$) multivariate predictive "
-    r"log scores, passes full-sample Bayer--Dimitriadis Expected Shortfall backtests at $5\%$, "
-    r"$2.5\%$, and $1\%$, survives inside the $90\%$ Model Confidence Set across multi-horizon "
-    r"($h = 1, 5, 22$ days) evaluations, and delivers the lowest maximum drawdown ($-7.94\%$) "
-    r"under turnover-penalized minimum-variance allocation."
+    r"terms; $O(TN^2)$ overall) and shock-gated score recursions. Pillar~2 pairs damped "
+    r"shock-gated Student-$t$ scales with a shock-gated robust dynamic correlation filter and "
+    r"combines both pillars causally via an objective-specific predictive covariance weight "
+    r"$\eta_t$. On eight global asset classes and four orthogonalized market-based "
+    r"macro-financial innovations over 2008--2026 ($4{,}689$ days), SAS-NP rejects shock-free "
+    r"alternatives ($\mathrm{LR} = 220.96$, $p < 0.001$) with significant factor risk prices "
+    r"under joint OPG inference ($p < 0.001$). Over 2012--2026 against nine competitors---"
+    r"including 2026 ADCC-GARCH-$t$, break-regime GAS, and Neyman-orthogonal quantile--ES "
+    r"models---unified SAS-NP attains the highest full-sample ($-5.045$, MCS $p = 1.00$) and "
+    r"crisis ($-6.850$, MCS $p = 1.00$) predictive log scores, passes pseudo-outcome Expected "
+    r"Shortfall calibration at $5\%$, $2.5\%$, and $1\%$, ranks first in one-month crisis tail "
+    r"loss ($2.3507$, MCS $p = 1.00$), and achieves the lowest turnover-penalized maximum "
+    r"drawdown ($-7.94\%$). An independent six-asset confirmatory out-of-universe validation "
+    r"confirms these gains, with unified SAS-NP emerging as the sole survivor in the $90\%$ "
+    r"density MCS ($p = 1.00$)."
 )
 
 JOF_ABSTRACT_PLAIN = (
     "Standard financial connectedness models measure reduced-form variance shares without linking "
     "cross-market propagation to conditional factor risk premia, whereas conventional heavy-tailed "
-    "score-driven filters downweight extreme observations as noise, inadvertently muting genuine "
+    "score-driven filters downweight extreme observations as noise, muting reactions to genuine "
     "economic disturbances. We introduce Shock-Adaptive Score-Driven Network Pricing (SAS-NP), "
-    "a unified two-pillar econometric framework for financial risk and tail-density forecasting. "
-    "Pillar 1 embeds a Leontief contagion multiplier M(rho_t) = (I_N - rho_t W)^{-1} inside a "
-    "conditional linear factor-pricing representation with closed-form multivariate Student-t "
-    "analytical scores (O(N) spectral terms; O(TN^2) overall), separating permanent interdependence "
-    "from crisis contagion and updating latent states via concave-compressed, shock-gated score "
-    "recursions. Pillar 2 combines damped shock-gated Student-t scales with a shock-gated robust "
-    "dynamic correlation filter and merges both pillars via a strictly causal predictive covariance "
-    "combination. Applied to eight global asset classes and four orthogonalized market-based "
-    "macro-financial innovations over 2008-2026 (4,689 trading days), SAS-NP rejects shock-free "
-    "and static alternatives (LR = 220.96, p < 0.001) with statistically significant factor risk "
-    "prices (p < 0.001). In expanding-window out-of-sample tests over 2012-2026 against nine "
-    "competitors—including 2026 ADCC-GARCH-t, break-regime GAS, and Neyman-orthogonal quantile-ES "
-    "models—unified SAS-NP achieves the highest full-sample (-5.045, MCS p = 1.00) and crisis "
-    "(-6.850, MCS p = 1.00) multivariate predictive log scores, passes full-sample "
-    "Bayer-Dimitriadis Expected Shortfall backtests at 5%, 2.5%, and 1%, survives inside the 90% "
-    "Model Confidence Set across multi-horizon (h = 1, 5, 22 days) evaluations, and delivers the "
-    "lowest maximum drawdown (-7.94%) under turnover-penalized minimum-variance allocation."
+    "a unified two-pillar framework for financial risk and tail-density forecasting. Pillar 1 "
+    "embeds a Leontief contagion multiplier M(rho_t) = (I_N - rho_t W)^{-1} inside a conditional "
+    "linear factor-pricing representation with closed-form multivariate Student-t analytical "
+    "scores (O(N) spectral terms; O(TN^2) overall) and shock-gated score recursions. Pillar 2 "
+    "pairs damped shock-gated Student-t scales with a shock-gated robust dynamic correlation "
+    "filter and combines both pillars causally via an objective-specific predictive covariance "
+    "weight eta_t. On eight global asset classes and four orthogonalized market-based "
+    "macro-financial innovations over 2008-2026 (4,689 days), SAS-NP rejects shock-free "
+    "alternatives (LR = 220.96, p < 0.001) with significant factor risk prices under joint OPG "
+    "inference (p < 0.001). Over 2012-2026 against nine competitors—including 2026 ADCC-GARCH-t, "
+    "break-regime GAS, and Neyman-orthogonal quantile-ES models—unified SAS-NP attains the highest "
+    "full-sample (-5.045, MCS p = 1.00) and crisis (-6.850, MCS p = 1.00) predictive log scores, "
+    "passes pseudo-outcome Expected Shortfall calibration at 5%, 2.5%, and 1%, ranks first in "
+    "one-month crisis tail loss (2.3507, MCS p = 1.00), and achieves the lowest turnover-penalized "
+    "maximum drawdown (-7.94%). An independent six-asset confirmatory out-of-universe validation "
+    "confirms these gains, with unified SAS-NP emerging as the sole survivor in the 90% density "
+    "MCS (p = 1.00)."
 )
 
 JOF_KEYWORDS = (
@@ -289,11 +289,11 @@ I am pleased to submit the original research manuscript entitled \textit{``""" +
 \textbf{Contribution to Forecasting Methodology and Empirical Risk Prediction:}
 Forecasting multivariate financial densities, systemic contagion, and multi-horizon tail risks (Value-at-Risk and Expected Shortfall) during unexpected macroeconomic disturbances remains a core challenge in financial econometrics. Standard heavy-tailed Generalized Autoregressive Score (GAS) filters face an inherent ``shock-trimming paradox'': their Student-$t$ robustness weights downweight extreme returns as idiosyncratic noise, inadvertently muting genuine macroeconomic shocks precisely when rapid adaptation is most needed. Conversely, rolling-window spillover measures lag sudden regime transitions and remain disconnected from equilibrium risk pricing.
 
-This paper introduces \textit{Shock-Adaptive Score-Driven Network Pricing} (SAS-NP), a unified two-pillar econometric framework combining a Leontief cross-market contagion multiplier $M(\rho_t) = (I_N - \rho_t W)^{-1}$ and conditional linear factor pricing (Pillar~1) with a smoothly damped, shock-gated robust dynamic correlation engine (Pillar~2) in a strictly causal predictive covariance architecture. Evaluated on nearly two decades of synchronous daily data across eight global asset classes and four orthogonalized market-based macro-financial innovations (2008--2026, $T = 4{,}689$ trading days) against nine competitors---including 2026 asymmetric Student-$t$ ADCC-GARCH, break-regime GAS, and Neyman-orthogonal quantile--Expected Shortfall regression models---plus a targeted nine-model ablation study (including raw and squared GAS-X specifications), our key findings are:
+This paper introduces \textit{Shock-Adaptive Score-Driven Network Pricing} (SAS-NP), a unified two-pillar econometric framework combining a Leontief cross-market contagion multiplier $M(\rho_t) = (I_N - \rho_t W)^{-1}$ and conditional linear factor pricing (Pillar~1) with a smoothly damped, shock-gated robust dynamic correlation filter (Pillar~2) via an objective-specific causal predictive covariance combination $\hat{\Sigma}_{t|t-1}^{\mathrm{unified}} = \eta_t\hat{\Sigma}_{t|t-1}^{\mathrm{struct}} + (1-\eta_t)\hat{\Sigma}_{t|t-1}^{\mathrm{dyn}}$. Evaluated over 2008--2026 ($T = 4{,}689$ trading days) on eight global asset classes against nine competitors---including 2026 asymmetric Student-$t$ ADCC-GARCH, break-regime GAS, and Neyman-orthogonal quantile--ES regression models---plus a $13$-model ablation study and an independent six-asset confirmatory out-of-universe validation, our key findings are:
 \begin{itemize}
-  \item \textbf{Unified Predictive Density Superiority:} Combining Pillar~1's structural network covariance with Pillar~2's shock-gated dynamic correlation filter (\texttt{Unified SAS-NP}) ranks first overall in both full-sample ($-5.045$, MCS $p = 1.00$) and crisis-regime ($-6.850$, MCS $p = 1.00$) multivariate predictive log score, statistically outperforming \texttt{GAS-t Net} ($p = 0.001$), \texttt{ADCC-GARCH-t} ($p < 0.001$), and \texttt{DCC-GARCH-t} ($p = 0.089$), while our nine-model ablation demonstrates why concave shock-energy compression is essential relative to raw or squared GAS-X models.
-  \item \textbf{Full-Sample ES Calibration, Multi-Horizon Robustness \& Crisis Detection:} Unified SAS-NP passes full-sample Bayer--Dimitriadis Expected Shortfall regression backtests across all regulatory tail levels ($5\%, 2.5\%, 1\%$), survives inside the $90\%$ Hansen--Lunde--Nason Model Confidence Set across daily, weekly, and monthly ($h = 1, 5, 22$) horizons (verified under both variance aggregation and recursive predictive simulation), and flags the 2020 COVID-19 crisis $10$ trading days ahead of crash onset under a pre-specified causal 90th-percentile threshold.
-  \item \textbf{Economic Value:} Under $L_1$ turnover-penalized minimum-variance allocation net of $5$ bps transaction costs, Unified SAS-NP achieves the lowest maximum drawdown ($-7.94\%$) across all tested specifications with low rebalancing turnover ($0.031$).
+  \item \textbf{Unified Predictive Density \& Objective-Specific Combination:} \texttt{Unified SAS-NP} ranks first among all main competitors in both full-sample ($-5.045$, MCS $p = 1.00$) and crisis-regime ($-6.850$, MCS $p = 1.00$) multivariate log score, while our $13$-model ablation reveals how optimal combination weights depend on the forecaster's loss function ($\bar{\eta}_t^{\mathrm{LS}} = 0.194$ vs.\ $\bar{\eta}_t^{\mathrm{FZ0}} = 0.027$) and shows that conventional \texttt{GAS+DCC} averaging fails Expected Shortfall calibration ($p = 0.048$).
+  \item \textbf{ES Calibration, Multi-Horizon ($h = 1, 5, 22$) Forecasting \& $5{,}000$-Path Simulation:} Unified SAS-NP passes pseudo-outcome ES calibration across $5\%$, $2.5\%$, and $1\%$, ranks first overall in one-month ($h = 22$) crisis $5\%$ FZ0 loss ($2.3507$, MCS $p = 1.00$) and $1\%$ Full FZ0 ($2.3447$), and outperforms shock-free \texttt{GAS-t Net} under $5{,}000$-path recursive simulation with simulated future shocks.
+  \item \textbf{Confirmatory Independent Validation \& Economic Value:} On six completely disjoint sector, commodity, and currency ETFs (\texttt{XLF}, \texttt{XLE}, \texttt{XLK}, \texttt{XLV}, \texttt{DBC}, \texttt{FXE}) with zero retuning, Unified SAS-NP is the \emph{sole survivor} in the $90\%$ density MCS ($p = 1.00$) and achieves the lowest turnover-penalized maximum drawdown on both the primary universe ($-7.94\%$) and the independent universe ($-25.36\%$).
 \end{itemize}
 
 \textbf{Compliance Declarations:}

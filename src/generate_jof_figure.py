@@ -78,34 +78,40 @@ def main() -> None:
     ax1.grid(axis="y", ls=":", alpha=0.5)
 
     # --- Panel (b): Turnover-Penalized GMV Max Drawdown Comparison ---
+    mr_path = os.path.join(REPO_ROOT, "results", "tables", "major_revision_results.json")
+    mr = json.load(open(mr_path, "r", encoding="utf-8")) if os.path.exists(mr_path) else None
+    uni_dd = abs(mr["unified_portfolio_tp"]["max_dd_pct"]) if mr else 7.94
+    uni_sr = mr["unified_portfolio_tp"]["sharpe"] if mr else 0.453
+
     port_order = [
-        ("SAS-NP", "#dc2626"),
-        ("HS-250", "#64748b"),
-        ("GAS-t Net", "#94a3b8"),
-        ("DCC-GARCH-t", "#475569"),
-        ("ADCC-GARCH-t", "#2563eb"),
-        ("EWMA", "#cbd5e1"),
-        ("VAR-GFEVD", "#cbd5e1"),
+        ("SAS-NP (Unified)", "#991b1b", uni_dd, uni_sr),
+        ("SAS-NP (P2)", "#dc2626", abs(ptp["SAS-NP"]["max_dd"]), ptp["SAS-NP"]["sharpe"]),
+        ("HS-250", "#64748b", abs(ptp["HS-250"]["max_dd"]), ptp["HS-250"]["sharpe"]),
+        ("GAS-t Net", "#94a3b8", abs(ptp["GAS-t Net"]["max_dd"]), ptp["GAS-t Net"]["sharpe"]),
+        ("DCC-GARCH-t", "#475569", abs(ptp["DCC-GARCH-t"]["max_dd"]), ptp["DCC-GARCH-t"]["sharpe"]),
+        ("ADCC-GARCH-t", "#2563eb", abs(ptp["ADCC-GARCH-t"]["max_dd"]), ptp["ADCC-GARCH-t"]["sharpe"]),
+        ("EWMA", "#cbd5e1", abs(ptp["EWMA"]["max_dd"]), ptp["EWMA"]["sharpe"]),
+        ("VAR-GFEVD", "#cbd5e1", abs(ptp["VAR-GFEVD"]["max_dd"]), ptp["VAR-GFEVD"]["sharpe"]),
     ]
     y_pos = np.arange(len(port_order))
-    dds = [abs(ptp[m]["max_dd"]) for m, _ in port_order]
-    sharpes = [ptp[m]["sharpe"] for m, _ in port_order]
-    cols = [c for _, c in port_order]
-    names = [m for m, _ in port_order]
+    dds = [dd for _, _, dd, _ in port_order]
+    sharpes = [sh for _, _, _, sh in port_order]
+    cols = [c for _, c, _, _ in port_order]
+    names = [m for m, _, _, _ in port_order]
 
-    ax2.barh(y_pos, dds, color=cols, edgecolor="#111827", lw=0.7, height=0.60)
+    ax2.barh(y_pos, dds, color=cols, edgecolor="#111827", lw=0.7, height=0.62)
     ax2.set_yticks(y_pos)
     ax2.set_yticklabels(names, fontsize=8.5)
     ax2.invert_yaxis()
-    ax2.set_xlim(0, 14.5)
+    ax2.set_xlim(0, 14.8)
     ax2.set_xlabel("Maximum Drawdown Magnitude |Max DD| (%, Lower = Better)")
     ax2.set_title("(b) Turnover-Penalized GMV Drawdown Control (5 bps TC)", fontweight="bold")
     ax2.grid(axis="x", ls=":", alpha=0.5)
 
     for y, dd, sh, m in zip(y_pos, dds, sharpes, names):
         ax2.text(dd + 0.18, y, f"-{dd:.2f}% (SR={sh:.3f})", va="center", ha="left",
-                 fontsize=7.6, fontweight="bold" if m == "SAS-NP" else "normal",
-                 color="#991b1b" if m == "SAS-NP" else "#111827")
+                 fontsize=7.5, fontweight="bold" if "SAS-NP" in m else "normal",
+                 color="#991b1b" if "SAS-NP" in m else "#111827")
 
     fig.tight_layout()
     fig.savefig(os.path.join(FIG_DIR, "fig9_multihorizon_mcs.pdf"), bbox_inches="tight")

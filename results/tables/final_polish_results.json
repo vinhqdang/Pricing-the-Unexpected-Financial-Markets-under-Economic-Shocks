@@ -1,0 +1,251 @@
+{
+  "novelty_ablations_and_fz0_opt": {
+    "Unified (No Shock Gates)": {
+      "mean_eta": 0.267,
+      "full_ls": -5.022,
+      "crisis_ls": -6.813,
+      "fz0_5_crisis": 0.5403,
+      "fz0_25_crisis": 0.8008,
+      "esr25_p": 0.093,
+      "dm_vs_uni_ls_stat": 4.93,
+      "dm_vs_uni_ls_p": 0.0
+    },
+    "Unified (No Network W=0)": {
+      "mean_eta": 0.17,
+      "full_ls": -5.047,
+      "crisis_ls": -6.855,
+      "fz0_5_crisis": 0.5193,
+      "fz0_25_crisis": 0.7579,
+      "esr25_p": 0.124,
+      "dm_vs_uni_ls_stat": -1.14,
+      "dm_vs_uni_ls_p": 0.2545
+    },
+    "Conventional GAS + DCC Combo": {
+      "mean_eta": 0.461,
+      "full_ls": -5.033,
+      "crisis_ls": -6.808,
+      "fz0_5_crisis": 0.521,
+      "fz0_25_crisis": 0.7732,
+      "esr25_p": 0.048,
+      "dm_vs_uni_ls_stat": 1.66,
+      "dm_vs_uni_ls_p": 0.0968
+    },
+    "SAS-NP (Unified, FZ0-Opt eta)": {
+      "mean_eta": 0.027,
+      "full_ls": -5.059,
+      "crisis_ls": -6.868,
+      "fz0_5_crisis": 0.5156,
+      "fz0_25_crisis": 0.7541,
+      "esr25_p": 0.07,
+      "dm_vs_uni_ls_stat": -3.03,
+      "dm_vs_uni_ls_p": 0.0024
+    },
+    "SAS-NP (Unified, LS-Opt eta)": {
+      "mean_eta": 0.194,
+      "full_ls": -5.045,
+      "crisis_ls": -6.85,
+      "fz0_5_crisis": 0.5253,
+      "fz0_25_crisis": 0.7665,
+      "esr25_p": 0.094,
+      "dm_vs_uni_ls_stat": 0.0,
+      "dm_vs_uni_ls_p": 1.0
+    }
+  },
+  "unified_multihorizon_mcs": {
+    "h=1": {
+      "qlike": -0.677,
+      "qlike_mcs_p": 0.29,
+      "fz0_5_crisis": 0.5253,
+      "fz0_5_crisis_mcs_p": 0.34,
+      "fz0_1_full": 0.4618
+    },
+    "h=5": {
+      "qlike": 0.99,
+      "qlike_mcs_p": 0.02,
+      "fz0_5_crisis": 1.4937,
+      "fz0_5_crisis_mcs_p": 0.47,
+      "fz0_1_full": 1.3987
+    },
+    "h=22": {
+      "qlike": 2.657,
+      "qlike_mcs_p": 0.03,
+      "fz0_5_crisis": 2.3507,
+      "fz0_5_crisis_mcs_p": 1.0,
+      "fz0_1_full": 2.3447
+    }
+  },
+  "recursive_sim_5000_with_shocks": {
+    "GAS-t Net": {
+      "h=5": {
+        "fz0_5_full": 0.8893,
+        "fz0_5_crisis": 1.5011,
+        "fz0_1_full": 1.4383,
+        "fz0_1_crisis": 2.4397
+      },
+      "h=22": {
+        "fz0_5_full": 1.6752,
+        "fz0_5_crisis": 2.3699,
+        "fz0_1_full": 2.3354,
+        "fz0_1_crisis": 3.2326
+      }
+    },
+    "SAS-NP (P2)": {
+      "h=5": {
+        "fz0_5_full": 0.889,
+        "fz0_5_crisis": 1.4756,
+        "fz0_1_full": 1.4339,
+        "fz0_1_crisis": 2.3925
+      },
+      "h=22": {
+        "fz0_5_full": 1.6775,
+        "fz0_5_crisis": 2.3434,
+        "fz0_1_full": 2.3654,
+        "fz0_1_crisis": 3.2041
+      }
+    },
+    "SAS-NP (Unified)": {
+      "h=5": {
+        "fz0_5_full": 0.8891,
+        "fz0_5_crisis": 1.498,
+        "fz0_1_full": 1.4388,
+        "fz0_1_crisis": 2.4634
+      },
+      "h=22": {
+        "fz0_5_full": 1.682,
+        "fz0_5_crisis": 2.3355,
+        "fz0_1_full": 2.3719,
+        "fz0_1_crisis": 3.2005
+      }
+    }
+  },
+  "unified_standard_gmv": {
+    "ann_vol": 3.29,
+    "sharpe": 0.417,
+    "max_dd": -7.96,
+    "avg_turnover": 0.0404,
+    "fko_vs_gas_bps": 20.0
+  },
+  "unified_portfolio_bootstrap_cis": {
+    "GAS-t Net": {
+      "d_sharpe_lo": -0.019,
+      "d_sharpe_hi": 0.135,
+      "d_fko_lo": -7.0,
+      "d_fko_hi": 41.9
+    },
+    "DCC-GARCH-t": {
+      "d_sharpe_lo": -0.244,
+      "d_sharpe_hi": 0.053,
+      "d_fko_lo": -86.7,
+      "d_fko_hi": 15.0
+    },
+    "ADCC-GARCH-t": {
+      "d_sharpe_lo": -0.232,
+      "d_sharpe_hi": 0.074,
+      "d_fko_lo": -82.9,
+      "d_fko_hi": 21.4
+    }
+  },
+  "contraction_and_joint_opg": {
+    "top_lyapunov_exponent": -0.03455009237855339,
+    "lambda_inference": {
+      "MP": {
+        "est": -0.1363,
+        "se_cond": 0.01,
+        "t_cond": -13.68,
+        "se_joint": 0.0122,
+        "t_joint": -11.18
+      },
+      "INF": {
+        "est": 0.1267,
+        "se_cond": 0.0259,
+        "t_cond": 4.89,
+        "se_joint": 0.0279,
+        "t_joint": 4.54
+      },
+      "EN": {
+        "est": -0.1827,
+        "se_cond": 0.0377,
+        "t_cond": -4.85,
+        "se_joint": 0.0429,
+        "t_joint": -4.26
+      },
+      "UNC": {
+        "est": -0.1018,
+        "se_cond": 0.0108,
+        "t_cond": -9.4,
+        "se_joint": 0.0198,
+        "t_joint": -5.14
+      }
+    }
+  },
+  "independent_6asset_validation": {
+    "tickers": [
+      "XLF",
+      "XLE",
+      "XLK",
+      "XLV",
+      "DBC",
+      "FXE"
+    ],
+    "T_total": 4689,
+    "T_oos": 3689,
+    "mean_eta": 0.21366223908918408,
+    "models": {
+      "DCC-GARCH-t": {
+        "full_ls": -6.977488902837408,
+        "crisis_ls": -8.779281302236921,
+        "esr25_p": 0.1984434240678541,
+        "tp_sharpe": -0.05043764530362043,
+        "tp_max_dd": -26.9942029507537,
+        "mcs_full_p": 0.0006666666666666666,
+        "mcs_crisis_p": 0.8966666666666666,
+        "dm_vs_uni_stat": -3.1402704819451186,
+        "dm_vs_uni_p": 0.0016879191212073597
+      },
+      "ADCC-GARCH-t": {
+        "full_ls": -7.017966554549825,
+        "crisis_ls": -8.813233587099282,
+        "esr25_p": 0.3117645353808921,
+        "tp_sharpe": -0.013755736128999897,
+        "tp_max_dd": -27.32975023916655,
+        "mcs_full_p": 0.0,
+        "mcs_crisis_p": 0.16666666666666666,
+        "dm_vs_uni_stat": -7.1727390561381,
+        "dm_vs_uni_p": 7.351896869067787e-13
+      },
+      "GAS-t Net": {
+        "full_ls": -6.967349621525991,
+        "crisis_ls": -8.77466124104199,
+        "esr25_p": 0.09500037048017151,
+        "tp_sharpe": -0.08671121811221641,
+        "tp_max_dd": -28.068308482348712,
+        "mcs_full_p": 0.03866666666666667,
+        "mcs_crisis_p": 0.8966666666666666,
+        "dm_vs_uni_stat": -2.1911287369039916,
+        "dm_vs_uni_p": 0.0284424777126131
+      },
+      "SAS-NP (P2)": {
+        "full_ls": -6.968756086842124,
+        "crisis_ls": -8.77269996865824,
+        "esr25_p": 0.12928274979498477,
+        "tp_sharpe": -0.048011460690303834,
+        "tp_max_dd": -27.54235155812542,
+        "mcs_full_p": 0.0,
+        "mcs_crisis_p": 1.0,
+        "dm_vs_uni_stat": -3.982027947599201,
+        "dm_vs_uni_p": 6.83297426526952e-05
+      },
+      "SAS-NP (Unified)": {
+        "full_ls": -6.954681186180778,
+        "crisis_ls": -8.780527907485462,
+        "esr25_p": 0.09638529041008659,
+        "tp_sharpe": 4.6744870634060036e-05,
+        "tp_max_dd": -25.35893080372955,
+        "mcs_full_p": 1.0,
+        "mcs_crisis_p": 0.8206666666666667,
+        "dm_vs_uni_stat": 0.0,
+        "dm_vs_uni_p": 1.0
+      }
+    }
+  }
+}

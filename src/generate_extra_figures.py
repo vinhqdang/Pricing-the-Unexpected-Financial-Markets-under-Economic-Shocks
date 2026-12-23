@@ -94,53 +94,53 @@ def make_fig0_architecture() -> None:
 
     # Left column: Inputs
     box(0.2, 3.05, 2.75, 1.95,
-        "1. Disjoint Macro Instruments",
-        "SHY (Monetary Policy)\nTIP - IEF (Inflation)\nUSO (Energy Supply)\nVIX (Uncertainty)\n"
-        r"$\Downarrow$ Causal Expanding VAR(2)" + "\n" + r"Orthogonal Shocks $u_t$",
+        "1. Disjoint Market Proxies",
+        "SHY (Short-Rate / MP)\nTIP - IEF (Breakeven Infl.)\nUSO (Energy / Oil)\nVIX (Implied Uncertainty)\n"
+        r"$\Downarrow$ Causal Expanding VAR(2)" + "\n" + r"Orthogonal Innovations $u_t$",
         fc="#eff6ff", ec="#2563eb", title_color="#1d4ed8")
 
     box(0.2, 0.45, 2.75, 2.05,
         "2. Global Asset Universe",
         "N = 8 Synchronous Markets\nSPY, EFA, EEM (Equities)\nTLT, LQD, HYG (Bonds/Credit)\nGLD, UUP (Safe Havens)\n"
-        r"Pre-sample signed $W$ ($\varrho(W)=1$)" + "\n" + r"Excess returns $r_t$",
+        r"Initial-window $W$ ($\varrho(W)=1$)" + "\n" + r"Excess returns $r_t$",
         fc="#f8fafc", ec="#475569", title_color="#334155")
 
     # Middle-top: Pillar 1
     box(3.65, 2.95, 4.35, 2.05,
-        "Pillar 1: Structural Network SDF & Contagion",
+        "Pillar 1: Network Linear Factor Pricing",
         r"Contagion multiplier: $M(\rho_t) = (I_N - \rho_t W)^{-1}$" + "\n"
-        r"Risk premium: $\mu_{t|t-1} = \alpha_0 + B\Sigma_{u,t}\lambda + (M(\rho_t)-I_N)B\Sigma_{u,t}\lambda$" + "\n"
-        r"Exact residual cancellation $\Rightarrow$ $O(N)$ spectral scores" + "\n"
-        r"Dual-channel shock-gated update: $\nabla_t + \gamma\tilde{\psi}_t$" + "\n"
-        r"(Bypasses Student-$t$ trimming upon macro shocks)",
+        r"Factor premium: $\mu_{t|t-1} = \alpha_0 + B\Sigma_{u,t}\lambda + (M(\rho_t)-I_N)B\Sigma_{u,t}\lambda$" + "\n"
+        r"Residual cancellation $\Rightarrow$ $O(N)$ spectral terms ($O(TN^2)$)" + "\n"
+        r"Shock-gated update: $\nabla_t + \gamma\tilde{\psi}_t$ (centered $\tilde{\psi}_t$)" + "\n"
+        r"Structural covariance: $\widehat{\Sigma}_{t|t-1}^{\mathrm{struct}} = M_t(B\Sigma_{u,t}B^\top + \Omega_t)M_t^\top$",
         fc="#fef2f2", ec="#dc2626", title_color="#b91c1c")
 
     # Middle-bottom: Pillar 2
     box(3.65, 0.45, 4.35, 2.05,
-        "Pillar 2: Causal Predictive Covariance Filter",
-        r"Shock-gated asymmetric Student-$t$ marginal scales $D_{r,t}$" + "\n"
-        r"Robust score-driven correlation $C_t$ guided by $W$:" + "\n"
+        "Pillar 2: Shock-Gated Robust Dynamic Filter",
+        r"Damped shock-gated Student-$t$ marginal scales $D_{r,t}$" + "\n"
+        r"Shock-gated robust dynamic correlation $C_t^*$ guided by $W$:" + "\n"
         r"$Q_{t+1} = (1-a_c-b_c)C_0 + a_c w_t^{\mathrm{ret}}\tilde{z}_t\tilde{z}_t^\top + b_c Q_t + g_c\tilde{\psi}_{t,\mathrm{log}}^- W$" + "\n"
-        r"PSD floor $\lambda_{\min}(C_t)\geq 10^{-4}$; captures 2022–23 sign flips",
+        r"PSD shrinkage $C_t^*=(1-\delta)C_t+\delta I_N$ ($\lambda_{\min}\geq 10^{-4}$)",
         fc="#ecfdf5", ec="#059669", title_color="#047857")
 
     # Right column: Outputs
     box(8.75, 2.95, 3.05, 2.05,
-        "Structural Economic Outputs",
+        "Structural & Network Outputs",
         r"$\bullet$ Direct vs. Network-Amplified" + "\n"
-        r"   Shock Exposures & Risk Premia" + "\n"
+        r"   Factor Loadings & Risk Premia" + "\n"
         r"$\bullet$ Contagion Intensity $\rho_t$" + "\n"
-        r"$\bullet$ Network Amplification Share" + "\n"
-        r"   Index ($\mathrm{NASI}_t \in [0,1)$)",
+        r"$\bullet$ Net Variance Amplification" + "\n"
+        r"   Index ($\mathrm{NASI}_t \in (-\infty, 1)$)",
         fc="#fff7ed", ec="#ea580c", title_color="#c2410c")
 
     box(8.75, 0.45, 3.05, 2.05,
-        "Real-Time Risk & Portfolios",
-        r"$\bullet$ Early-Warning Monitor $\mathrm{MADC}_t$" + "\n"
+        "Unified OOS Forecasting Engine",
+        r"$\widehat{\Sigma}_{t|t-1}^{\mathrm{uni}} = \eta_t\widehat{\Sigma}_{t|t-1}^{\mathrm{struct}} + (1-\eta_t)\widehat{\Sigma}_{t|t-1}^{\mathrm{dyn}}$" + "\n"
         r"$\bullet$ Multivariate Density Forecasts" + "\n"
-        r"$\bullet$ Closed-Form Joint VaR & ES" + "\n"
-        r"   ($\alpha = 5\%, 2.5\%, 1\%$)" + "\n"
-        r"$\bullet$ Long-Only GMV Allocation",
+        r"$\bullet$ Multi-Horizon VaR & ES ($h=1,5,22$)" + "\n"
+        r"$\bullet$ Correlation Monitor $\mathrm{MADC}_t$" + "\n"
+        r"$\bullet$ Turnover-Penalized GMV",
         fc="#f5f3ff", ec="#7c3aed", title_color="#6d28d9")
 
     # Arrows
@@ -150,6 +150,7 @@ def make_fig0_architecture() -> None:
     arrow(2.97, 1.45, 3.63, 1.45, color="#475569")
 
     arrow(8.02, 4.00, 8.73, 4.00, color="#dc2626")
+    arrow(8.02, 3.15, 8.73, 2.15, color="#dc2626", rad=-0.10)
     arrow(8.02, 1.45, 8.73, 1.45, color="#059669")
 
     # Vertical dashed link between pillars
